@@ -1,0 +1,38 @@
+# Python
+*.py[cod]
+__pycache__/
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3*
+*.sqlite3
+*.sqlite3*
+*.bak
+/media/*
+!/media/.gitkeep
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Static collection & temporary scratch
+staticfiles/
+scratch*
+*.tmp

@@ -1,0 +1,113 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}ATS Resume Scanner & Auditor{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">ATS Resume Scanner</h3>
+    <p class="text-muted small mb-0">Evaluate your resume against enterprise Applicant Tracking System algorithms to maximize interview callbacks.</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-5">
+  <!-- Option 1: Select Existing Resume -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white h-100">
+      <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+        <i class="bi bi-file-earmark-check fs-3"></i>
+      </div>
+      <h4 class="fw-bold text-dark mb-2">Check a Saved Resume</h4>
+      <p class="text-muted small mb-4">Audit one of your current resumes created in ResumeAI Pro.</p>
+
+      {% if resumes %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Select Resume</label>
+            <select name="resume_id" class="form-select" required>
+              {% for r in resumes %}
+                <option value="{{ r.id }}">{{ r.title }} ({{ r.template.name|default:'Modern' }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary-gradient w-100 py-2 fw-bold">
+            <i class="bi bi-cpu me-1"></i> Run Instant ATS Audit
+          </button>
+        </form>
+      {% else %}
+        <p class="text-muted small">You haven't created a resume yet.</p>
+        <a href="{% url 'resumes:create' %}" class="btn btn-outline-primary btn-sm fw-semibold">
+          Create Resume First
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Option 2: Upload PDF or DOCX file -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white h-100">
+      <div class="d-inline-flex p-3 rounded-circle bg-success bg-opacity-10 text-success mb-3">
+        <i class="bi bi-cloud-arrow-up fs-3"></i>
+      </div>
+      <h4 class="fw-bold text-dark mb-2">Upload Existing Resume</h4>
+      <p class="text-muted small mb-4">Upload your current PDF or Word DOCX resume for deep parsing analysis.</p>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-dark">Upload File (.pdf or .docx, max 10MB)</label>
+          <input type="file" name="resume_file" class="form-control" accept=".pdf,.docx,.txt" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100 py-2 fw-bold text-white">
+          <i class="bi bi-shield-check me-1"></i> Upload & Analyze
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Recent ATS Audits Table -->
+{% if recent_analyses %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2"></i>Recent ATS Audit History</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Target Document</th>
+          <th>ATS Score</th>
+          <th>Keywords</th>
+          <th>Readability</th>
+          <th>Date Checked</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody class="small">
+        {% for a in recent_analyses %}
+        <tr>
+          <td class="fw-semibold">
+            <i class="bi bi-file-earmark-text text-primary me-1"></i>
+            {{ a.resume.title|default:a.uploaded_file_name }}
+          </td>
+          <td>
+            <span class="badge {% if a.overall_ats_score >= 80 %}bg-success{% elif a.overall_ats_score >= 60 %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+              {{ a.overall_ats_score }}%
+            </span>
+          </td>
+          <td>{{ a.keyword_score }}%</td>
+          <td>{{ a.readability_score }}%</td>
+          <td class="text-muted">{{ a.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            <a href="{% url 'ats_analyzer:results' analysis_id=a.id %}" class="btn btn-sm btn-outline-primary">
+              View Audit Report
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,386 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}AI Career Writing Studio{% endblock %}
+{% block breadcrumb_active %}AI Resume Builder{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">AI Career Writing Studio</h3>
+    <p class="text-muted small mb-0">Craft persuasive summaries, quantify work bullets, refine project impact, and extract high-value skills.</p>
+  </div>
+  <div class="badge-subtle-purple px-3 py-2 fw-bold">
+    <i class="bi bi-stars me-1"></i> <span id="aiCreditsBadge">{{ credits_left }}</span> Credits Available
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card-linear p-4 p-md-5 bg-white mb-4">
+      <!-- AI Tool Mode Navigation Tabs -->
+      <div class="filter-toolbar-wrapper mb-4">
+        <ul class="nav nav-pills gap-2 flex-nowrap" id="aiToolTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold text-nowrap" id="tab-bullets-btn" data-bs-toggle="pill" data-bs-target="#tab-bullets" type="button">
+              <i class="bi bi-list-check me-1"></i> Bullet Enhancer
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-nowrap" id="tab-summary-btn" data-bs-toggle="pill" data-bs-target="#tab-summary" type="button">
+              <i class="bi bi-card-text me-1"></i> Summary
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-nowrap" id="tab-objective-btn" data-bs-toggle="pill" data-bs-target="#tab-objective" type="button">
+              <i class="bi bi-bullseye me-1"></i> Objective
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-nowrap" id="tab-project-btn" data-bs-toggle="pill" data-bs-target="#tab-project" type="button">
+              <i class="bi bi-code-slash me-1"></i> Project Writer
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-nowrap" id="tab-skills-btn" data-bs-toggle="pill" data-bs-target="#tab-skills" type="button">
+              <i class="bi bi-cpu me-1"></i> Skills & Grammar
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tab-content" id="aiToolTabsContent">
+        <!-- 1. Bullet Points Enhancer -->
+        <div class="tab-pane fade show active" id="tab-bullets" role="tabpanel">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Draft Work Experience Bullets or Paragraph</label>
+            <textarea id="aiInputText" class="form-control" rows="4" placeholder="e.g. Worked on Django backend and optimized slow database queries for customer analytics."></textarea>
+          </div>
+
+          <div class="row g-3 mb-4 align-items-end">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold text-dark">Writing Tone</label>
+              <select id="aiToneSelect" class="form-select">
+                <option value="professional" selected>Professional & Quantifiable</option>
+                <option value="technical">Deep Technical & Engineering</option>
+                <option value="executive">Executive & Strategic Leadership</option>
+                <option value="concise">Concise & Direct</option>
+                <option value="fresher">Fresher & Growth-Oriented</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <button type="button" id="aiImproveBtn" class="btn btn-primary-gradient w-100 fw-bold" onclick="runAiImprove()">
+                <i class="bi bi-stars me-1"></i> Rewrite with AI
+              </button>
+            </div>
+          </div>
+
+          <div id="aiResultBox" class="p-3 rounded-3 border bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>AI Optimized Result</span>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="runAiImprove()">
+                  <i class="bi bi-arrow-repeat"></i> Regenerate
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiResultOutput')">
+                  <i class="bi bi-clipboard"></i> Copy
+                </button>
+              </div>
+            </div>
+            <div id="aiResultOutput" class="small text-dark p-3 bg-white rounded border lh-base" style="white-space: pre-line;"></div>
+          </div>
+        </div>
+
+        <!-- 2. Summary Generator -->
+        <div class="tab-pane fade" id="tab-summary" role="tabpanel">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Target Role</label>
+            <input type="text" id="aiSummaryRole" class="form-control" placeholder="e.g. Full Stack Developer, Data Scientist" value="{{ user.profile.get_target_role_display }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Core Skills / Tech Stack</label>
+            <input type="text" id="aiSummarySkills" class="form-control" placeholder="e.g. Python, Django, PostgreSQL, Docker, AWS">
+          </div>
+          <button type="button" id="aiGenerateSumBtn" class="btn btn-primary-gradient w-100 fw-bold mb-4" onclick="runAiGenerate('summary_generation', 'aiSummaryRole', 'aiSummarySkills', 'aiGenerateSumBtn', 'aiSummaryResultBox', 'aiSummaryResultOutput')">
+            <i class="bi bi-stars me-1"></i> Generate Professional Summary
+          </button>
+
+          <div id="aiSummaryResultBox" class="p-3 rounded-3 border bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>Generated Summary</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiSummaryResultOutput')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <div id="aiSummaryResultOutput" class="small text-dark p-3 bg-white rounded border lh-base"></div>
+          </div>
+        </div>
+
+        <!-- 3. Career Objective Generator -->
+        <div class="tab-pane fade" id="tab-objective" role="tabpanel">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Target Position / Graduate Role</label>
+            <input type="text" id="aiObjectiveRole" class="form-control" placeholder="e.g. Junior Backend Developer Intern" value="{{ user.profile.get_target_role_display }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Key Strengths or Coursework</label>
+            <input type="text" id="aiObjectiveSkills" class="form-control" placeholder="e.g. Algorithms, REST APIs, Python, Teamwork">
+          </div>
+          <button type="button" id="aiGenerateObjBtn" class="btn btn-primary-gradient w-100 fw-bold mb-4" onclick="runAiGenerate('objective_generation', 'aiObjectiveRole', 'aiObjectiveSkills', 'aiGenerateObjBtn', 'aiObjectiveResultBox', 'aiObjectiveResultOutput')">
+            <i class="bi bi-bullseye me-1"></i> Generate Career Objective
+          </button>
+
+          <div id="aiObjectiveResultBox" class="p-3 rounded-3 border bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>Generated Objective</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiObjectiveResultOutput')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <div id="aiObjectiveResultOutput" class="small text-dark p-3 bg-white rounded border lh-base"></div>
+          </div>
+        </div>
+
+        <!-- 4. Project Description Generator -->
+        <div class="tab-pane fade" id="tab-project" role="tabpanel">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Project Title & Core Goal</label>
+            <input type="text" id="aiProjectName" class="form-control" placeholder="e.g. Real-Time Inventory Tracking SaaS">
+          </div>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Technologies Used</label>
+            <input type="text" id="aiProjectTech" class="form-control" placeholder="e.g. Python, Django, Redis, WebSockets, PostgreSQL">
+          </div>
+          <button type="button" id="aiGenerateProjBtn" class="btn btn-primary-gradient w-100 fw-bold mb-4" onclick="runAiGenerate('project_description', 'aiProjectName', 'aiProjectTech', 'aiGenerateProjBtn', 'aiProjectResultBox', 'aiProjectResultOutput')">
+            <i class="bi bi-code-slash me-1"></i> Write Project Description
+          </button>
+
+          <div id="aiProjectResultBox" class="p-3 rounded-3 border bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>Project Description</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiProjectResultOutput')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <div id="aiProjectResultOutput" class="small text-dark p-3 bg-white rounded border lh-base"></div>
+          </div>
+        </div>
+
+        <!-- 5. Skills Suggester & Grammar Polish -->
+        <div class="tab-pane fade" id="tab-skills" role="tabpanel">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Suggest Skills for Target Job Role</label>
+            <div class="input-group">
+              <input type="text" id="aiSkillRoleInput" class="form-control" placeholder="e.g. DevOps Engineer, Product Manager" value="{{ user.profile.get_target_role_display }}">
+              <button type="button" id="aiSuggestSkillsBtn" class="btn btn-primary-gradient fw-semibold px-3" onclick="runAiGenerate('skills_suggestion', 'aiSkillRoleInput', null, 'aiSuggestSkillsBtn', 'aiSkillsResultBox', 'aiSkillsResultOutput')">
+                <i class="bi bi-lightbulb me-1"></i> Suggest Skills
+              </button>
+            </div>
+          </div>
+
+          <div id="aiSkillsResultBox" class="p-3 rounded-3 border bg-light d-none mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>Recommended Skills</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiSkillsResultOutput')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <div id="aiSkillsResultOutput" class="small text-dark p-3 bg-white rounded border"></div>
+          </div>
+
+          <hr class="my-4 border-secondary border-opacity-25">
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Grammar & Clarity Correction</label>
+            <textarea id="aiGrammarInput" class="form-control" rows="3" placeholder="Paste any sentence to check grammar and clarity..."></textarea>
+          </div>
+          <button type="button" id="aiGrammarBtn" class="btn btn-outline-primary-custom w-100 fw-semibold mb-3" onclick="runGrammarCheck()">
+            <i class="bi bi-spellcheck me-1"></i> Fix Grammar & Clarity
+          </button>
+
+          <div id="aiGrammarResultBox" class="p-3 rounded-3 border bg-light d-none">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-success"><i class="bi bi-check2-circle me-1"></i>Polished Text</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="copyTextById('aiGrammarResultOutput')">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+            </div>
+            <div id="aiGrammarResultOutput" class="small text-dark p-3 bg-white rounded border"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: TIPS & HISTORY -->
+  <div class="col-lg-4">
+    <div class="card-linear p-4 bg-white mb-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-award text-primary me-2"></i>Formula for Winning Bullets</h6>
+      <ul class="text-secondary small ps-3 mb-0 lh-lg">
+        <li><strong>Action Verb</strong>: Spearheaded, Architected, Engineered.</li>
+        <li><strong>Task Context</strong>: What technical or business problem did you solve?</li>
+        <li><strong>Measurable Impact</strong>: Reduced latency 42%, saved $20k annually.</li>
+      </ul>
+    </div>
+
+    <div class="card-linear p-4 bg-white">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2"></i>Recent AI Requests</h6>
+      {% if usage_records %}
+        <div class="d-flex flex-column gap-2">
+          {% for r in usage_records %}
+          <div class="p-2 border rounded-3 bg-light small">
+            <div class="d-flex justify-content-between fw-semibold">
+              <span class="text-dark">{{ r.get_feature_type_display }}</span>
+              <span class="text-xs text-muted">{{ r.created_at|timesince }} ago</span>
+            </div>
+            <div class="text-muted text-xs text-truncate">{{ r.prompt_summary }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No AI requests logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+function updateCreditsDisplay(creditsLeft) {
+  const badge = document.getElementById('aiCreditsBadge');
+  if (badge && creditsLeft !== undefined) badge.textContent = creditsLeft;
+}
+
+async function runAiImprove() {
+  const content = document.getElementById('aiInputText').value.trim();
+  const tone = document.getElementById('aiToneSelect').value;
+  if (!content) {
+    if (window.showToast) window.showToast('Please enter resume text to rewrite.', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('aiImproveBtn');
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/ai/api/improve/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({ content, tone, action_type: 'bullet_points' })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      document.getElementById('aiResultOutput').textContent = data.content;
+      document.getElementById('aiResultBox').classList.remove('d-none');
+      updateCreditsDisplay(data.credits_left);
+      if (window.showToast) window.showToast('Bullets improved with quantifiable phrasing!', 'success');
+    } else if (window.showToast) {
+      window.showToast(data.message || 'Error executing AI rewrite.', 'danger');
+    }
+  } catch (err) {
+    if (window.showToast) window.showToast('Network error communicating with AI service.', 'danger');
+  } finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+  }
+}
+
+async function runAiGenerate(featureType, roleInputId, skillsInputId, btnId, boxId, outId) {
+  const role = document.getElementById(roleInputId)?.value.trim() || 'Software Engineer';
+  const skills = skillsInputId ? (document.getElementById(skillsInputId)?.value.trim() || '') : '';
+  const btn = document.getElementById(btnId);
+  const origHtml = btn.innerHTML;
+
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Generating...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/ai/api/generate/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({ role, skills, feature_type: featureType })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      document.getElementById(outId).textContent = data.content;
+      document.getElementById(boxId).classList.remove('d-none');
+      updateCreditsDisplay(data.credits_left);
+      if (window.showToast) window.showToast('Generated successfully!', 'success');
+    } else if (window.showToast) {
+      window.showToast(data.message || 'Generation failed.', 'danger');
+    }
+  } catch (err) {
+    if (window.showToast) window.showToast('Network error communicating with AI service.', 'danger');
+  } finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+  }
+}
+
+async function runGrammarCheck() {
+  const content = document.getElementById('aiGrammarInput').value.trim();
+  if (!content) {
+    if (window.showToast) window.showToast('Please paste text to polish.', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('aiGrammarBtn');
+  const origHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Checking...';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/ai/api/improve/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken')
+      },
+      body: JSON.stringify({ content, tone: 'concise', action_type: 'grammar_correction' })
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      document.getElementById('aiGrammarResultOutput').textContent = data.content;
+      document.getElementById('aiGrammarResultBox').classList.remove('d-none');
+      updateCreditsDisplay(data.credits_left);
+      if (window.showToast) window.showToast('Text polished cleanly!', 'success');
+    }
+  } catch (err) {
+    if (window.showToast) window.showToast('Network error.', 'danger');
+  } finally {
+    btn.innerHTML = origHtml;
+    btn.disabled = false;
+  }
+}
+
+function copyTextById(elementId) {
+  const text = document.getElementById(elementId)?.textContent || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text);
+  if (window.showToast) window.showToast('Copied to clipboard!', 'info');
+}
+</script>
+{% endblock %}

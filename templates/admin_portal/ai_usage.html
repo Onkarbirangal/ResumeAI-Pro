@@ -1,0 +1,63 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}AI Usage Logs – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">AI Usage Telemetry</h3>
+  <p class="text-muted small mb-0">Real-time log of prompt completions, token usage, and feature distributions.</p>
+</div>
+
+<div class="admin-table shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Feature</th>
+          <th>Provider</th>
+          <th>Tokens</th>
+          <th>Status</th>
+          <th>Summary Snippet</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in logs %}
+        <tr>
+          <td class="fw-semibold text-dark">{{ l.user.email }}</td>
+          <td><span class="badge bg-light text-dark border">{{ l.get_feature_type_display }}</span></td>
+          <td class="font-monospace text-xs">{{ l.provider|upper }}</td>
+          <td>{{ l.tokens_used }}</td>
+          <td>
+            {% if l.success %}
+              <span class="badge bg-success bg-opacity-10 text-success">Success</span>
+            {% else %}
+              <span class="badge bg-danger bg-opacity-10 text-danger">Failed</span>
+            {% endif %}
+          </td>
+          <td class="text-muted text-truncate" style="max-width: 250px;">{{ l.prompt_summary }}</td>
+          <td class="text-muted">{{ l.created_at|date:"M d, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No AI requests logged yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="AI usage pagination" class="mt-4">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

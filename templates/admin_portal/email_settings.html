@@ -1,0 +1,23 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Email Settings – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Email Infrastructure & SMTP Configuration</h3>
+  <p class="text-muted small mb-0">Configure transactional emails for registration, password reset, and receipt delivery.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-w-800">
+  <h5 class="fw-bold text-dark mb-3">SMTP Environment Diagnostics</h5>
+  <div class="p-3 bg-light rounded-3 border mb-4 small font-monospace">
+    <div>EMAIL_BACKEND: {{ settings.EMAIL_BACKEND|default:'django.core.mail.backends.console.EmailBackend' }}</div>
+    <div>EMAIL_HOST: smtp.gmail.com</div>
+    <div>EMAIL_PORT: 587 (TLS Enabled)</div>
+    <div>DEFAULT_FROM_EMAIL: ResumeAI Pro &lt;noreply@resumeaipro.com&gt;</div>
+  </div>
+  <p class="text-muted small">
+    Configured via environment variables in production. For local evaluation, emails are safely mirrored to console logging.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Platform Features – ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center max-w-700 mx-auto mb-5">
+    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+      Powerful Feature Suite
+    </span>
+    <h1 class="fw-bold text-dark display-6">Enterprise-Grade Resume Intelligence</h1>
+    <p class="text-muted lead">Everything needed to outshine competition, pass ATS filters, and land interviews with top tier companies.</p>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-primary fs-2 mb-3"><i class="bi bi-layout-wtf"></i></div>
+        <h5 class="fw-bold text-dark">60+ Distinct Templates</h5>
+        <p class="text-muted small">Every template features truly distinct typography, spacing, section flows, and layouts. Built strictly to A4 international print and PDF standards.</p>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-success fs-2 mb-3"><i class="bi bi-shield-check"></i></div>
+        <h5 class="fw-bold text-dark">ATS Precision Checker</h5>
+        <p class="text-muted small">Algorithmic scoring checking keyword density, section headers, readability metrics, and layout parseability against major ATS engines.</p>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-warning fs-2 mb-3"><i class="bi bi-robot"></i></div>
+        <h5 class="fw-bold text-dark">AI Writing Assistant</h5>
+        <p class="text-muted small">Instant action-verb optimization, professional summary crafting, and measurable achievement phrasing powered by Google Gemini and OpenAI.</p>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-info fs-2 mb-3"><i class="bi bi-crosshair"></i></div>
+        <h5 class="fw-bold text-dark">Job Description Matcher</h5>
+        <p class="text-muted small">Compare your resume against any pasted job posting to identify missing skills, match percentages, and automated tailoring suggestions.</p>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-danger fs-2 mb-3"><i class="bi bi-file-earmark-arrow-down-fill"></i></div>
+        <h5 class="fw-bold text-dark">PDF & Word (DOCX) Export</h5>
+        <p class="text-muted small">Download high-resolution, vector-crisp PDFs via ReportLab or fully editable Microsoft Word (.docx) files ready for submission.</p>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100 p-4 border rounded-4 shadow-xs bg-white">
+        <div class="text-primary fs-2 mb-3"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+        <h5 class="fw-bold text-dark">Resume Import & Parsing</h5>
+        <p class="text-muted small">Upload existing PDF or DOCX resumes. Our parser extracts education, experience, skills, and projects into editable data fields.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center">
+    <a href="{% url 'accounts:register' %}" class="btn btn-primary-gradient btn-lg fw-bold px-4">
+      Get Started with All Features Free <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+</div>
+{% endblock %}

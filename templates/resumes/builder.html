@@ -1,0 +1,938 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Resume Editor – {{ resume.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/templates.css">
+{% endblock %}
+
+{% block content %}
+<!-- Hidden Inputs for Autosave Context -->
+<input type="hidden" id="resumeIdInput" value="{{ resume.id }}">
+
+<!-- Toolbar Above Builder -->
+<div class="builder-topbar">
+  <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0" style="min-width: 160px;">
+    <a href="{% url 'resumes:list' %}" class="btn btn-sm btn-light border flex-shrink-0">
+      <i class="bi bi-arrow-left"></i> <span class="d-none d-sm-inline">My Resumes</span>
+    </a>
+    <div class="flex-grow-1 min-w-0">
+      <input type="text" id="resumeTitleInput" class="builder-title-input" value="{{ resume.title }}" oninput="triggerAutoSave()" aria-label="Resume Title">
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <!-- Undo / Redo / Manual Save Controls -->
+    <div class="btn-group btn-group-sm" role="group" aria-label="Editor History">
+      <button type="button" class="btn btn-light border" id="undoBtn" onclick="performUndo()" title="Undo change" disabled>
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button type="button" class="btn btn-light border" id="redoBtn" onclick="performRedo()" title="Redo change" disabled>
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="performSave(true)" title="Save manually">
+      <i class="bi bi-floppy me-1"></i> Save
+    </button>
+
+    <!-- Autosave Status Indicator -->
+    <div id="saveStatusIndicator" class="small fw-semibold me-1 text-muted d-none d-sm-block">
+      <i class="bi bi-cloud-check text-success"></i> Saved
+    </div>
+
+    <!-- Quick Export Dropdown -->
+    <div class="btn-group">
+      <button type="button" class="btn btn-danger btn-sm fw-semibold" id="topPdfDownloadBtn" onclick="triggerPdfDownload(this, '{{ resume.id }}')" title="Download PDF Resume">
+        <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+      </button>
+      <button type="button" class="btn btn-danger btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More export options"></button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm small border">
+        <li><a class="dropdown-item" href="{% url 'resumes:export_pdf' resume_id=resume.id %}" onclick="triggerPdfDownload(this, '{{ resume.id }}'); return false;"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Export PDF (A4)</a></li>
+        <li><a class="dropdown-item" href="{% url 'resumes:export_docx' resume_id=resume.id %}"><i class="bi bi-file-earmark-word me-2 text-primary"></i>Export Word (DOCX)</a></li>
+        <li><a class="dropdown-item" href="{% url 'resumes:save_version' resume_id=resume.id %}"><i class="bi bi-clock-history me-2 text-success"></i>Save Version Snapshot</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'resumes:preview' resume_id=resume.id %}"><i class="bi bi-arrows-fullscreen me-2"></i>Full Screen Preview</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- Tablet & Mobile Navigation + AI Drawer Trigger + View Switcher (< 1200px) -->
+<div class="builder-view-tabs d-xl-none mb-3">
+  <div class="d-flex flex-wrap gap-2 w-100">
+    <button type="button" class="btn btn-sm btn-light border flex-grow-1 justify-content-between" id="openSectionsDrawerBtn" onclick="toggleBuilderDrawer(true)">
+      <span><i class="bi bi-list-ul text-primary me-1"></i> Sections: <strong id="currentSectionLabel">Personal Info</strong></span>
+      <span class="badge bg-primary rounded-pill" id="mobileStrengthBadge">{{ resume.completion_percentage }}%</span>
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0" id="toggleAiDrawerBtn" onclick="toggleMobileAiPanel()">
+      <i class="bi bi-stars text-primary me-1"></i> AI Tools
+    </button>
+  </div>
+  <div class="d-flex gap-2 w-100">
+    <button type="button" class="btn btn-sm btn-outline-primary active w-50" id="tabBtnForm" onclick="switchBuilderView('form')">
+      <i class="bi bi-pencil-square me-1"></i> Form Editor
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-primary w-50" id="tabBtnPreview" onclick="switchBuilderView('preview')">
+      <i class="bi bi-eye me-1"></i> Live Preview
+    </button>
+  </div>
+</div>
+
+<!-- 3-COLUMN BUILDER CONTAINER -->
+<div class="builder-container rounded-4 shadow-sm border bg-white">
+  
+  <!-- LEFT COLUMN: Navigation & Completion (Desktop 250px, Drawer <1200px) -->
+  <aside class="builder-left-pane p-2" id="builderLeftDrawer">
+    <div class="d-flex d-xl-none justify-content-between align-items-center pb-2 mb-2 border-bottom">
+      <span class="fw-bold small text-dark"><i class="bi bi-layers text-primary me-1"></i> Resume Sections</span>
+      <button type="button" class="btn btn-xs btn-light border" onclick="toggleBuilderDrawer(false)" aria-label="Close Sections Drawer">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="p-3 mb-2 bg-light rounded-3 border">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="small fw-bold text-dark">Resume Strength</span>
+        <span id="completionScoreBadge" class="badge bg-primary">{{ resume.completion_percentage }}%</span>
+      </div>
+      <div class="progress" style="height: 6px;">
+        <div id="completionProgressBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ resume.completion_percentage }}%;"></div>
+      </div>
+    </div>
+
+    <!-- Section Navigation Items -->
+    <div class="nav flex-column">
+      <div class="builder-section-item active" id="nav-personal" onclick="showBuilderSection('personal')">
+        <span><i class="bi bi-person me-2"></i> Personal Info</span>
+        <i class="bi bi-check-circle-fill text-success text-xs"></i>
+      </div>
+      <div class="builder-section-item" id="nav-summary" onclick="showBuilderSection('summary')">
+        <span><i class="bi bi-card-text me-2"></i> Summary & Objective</span>
+        <i class="bi bi-stars text-primary text-xs"></i>
+      </div>
+      <div class="builder-section-item" id="nav-experience" onclick="showBuilderSection('experience')">
+        <span><i class="bi bi-briefcase me-2"></i> Experience</span>
+        <span class="badge bg-light text-dark border" id="count-experience">{{ resume.experiences.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-internships" onclick="showBuilderSection('internships')">
+        <span><i class="bi bi-building me-2"></i> Internships</span>
+        <span class="badge bg-light text-dark border" id="count-internships">{{ resume.internships.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-education" onclick="showBuilderSection('education')">
+        <span><i class="bi bi-mortarboard me-2"></i> Education</span>
+        <span class="badge bg-light text-dark border" id="count-education">{{ resume.educations.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-skills" onclick="showBuilderSection('skills')">
+        <span><i class="bi bi-cpu me-2"></i> Skills & Expertise</span>
+        <span class="badge bg-light text-dark border" id="count-skills">{{ resume.skills.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-projects" onclick="showBuilderSection('projects')">
+        <span><i class="bi bi-code-slash me-2"></i> Projects</span>
+        <span class="badge bg-light text-dark border" id="count-projects">{{ resume.projects.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-certifications" onclick="showBuilderSection('certifications')">
+        <span><i class="bi bi-award me-2"></i> Certifications</span>
+        <span class="badge bg-light text-dark border" id="count-certifications">{{ resume.certifications.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-achievements" onclick="showBuilderSection('achievements')">
+        <span><i class="bi bi-trophy me-2"></i> Achievements</span>
+        <span class="badge bg-light text-dark border" id="count-achievements">{{ resume.achievements.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-languages" onclick="showBuilderSection('languages')">
+        <span><i class="bi bi-translate me-2"></i> Languages</span>
+        <span class="badge bg-light text-dark border" id="count-languages">{{ resume.languages.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-additional" onclick="showBuilderSection('additional')">
+        <span><i class="bi bi-journal-plus me-2"></i> Additional Info</span>
+        <span class="badge bg-light text-dark border" id="count-additional">{{ resume.additional_sections.count }}</span>
+      </div>
+      <div class="builder-section-item" id="nav-design" onclick="showBuilderSection('design')">
+        <span><i class="bi bi-palette me-2"></i> Template & Design</span>
+        <i class="bi bi-sliders text-secondary text-xs"></i>
+      </div>
+    </div>
+
+    <!-- AI Assistance Prompt Box in Left Pane (Desktop fixed pane) -->
+    <div class="mt-auto p-3 bg-light rounded-3 border d-none d-xl-block">
+      <div class="small fw-bold text-dark mb-1"><i class="bi bi-robot text-purple"></i> AI Writing Tools</div>
+      <p class="text-muted text-xs mb-2">Generate summaries or rewrite bullet points with quantifiable verbs.</p>
+      <div class="d-grid gap-2">
+        <button type="button" class="btn btn-outline-primary btn-xs fw-semibold" onclick="showBuilderSection('summary'); generateSummaryWithAI();">
+          <i class="bi bi-stars me-1"></i> AI Summary Writer
+        </button>
+        <a href="{% url 'ats_analyzer:analyze_resume' resume_id=resume.id %}" class="btn btn-outline-success btn-xs fw-semibold">
+          <i class="bi bi-shield-check me-1"></i> Scan ATS Score
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER COLUMN: Form Inputs -->
+  <main class="builder-center-pane">
+    <!-- Non-Overlapping Collapsible Mobile/Tablet AI Writing Panel (<1200px) -->
+    <div id="mobileAiPanel" class="d-none d-xl-none mb-3">
+      <div class="p-3 rounded-3 border bg-light shadow-xs">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-dark"><i class="bi bi-robot text-primary me-1"></i> AI Writing Assistant</span>
+          <button type="button" class="btn btn-xs btn-light border" id="closeAiPanelBtn" onclick="toggleMobileAiPanel(false)" aria-label="Close AI Tools">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        <p class="text-muted text-xs mb-2">Generate a tailored summary or evaluate your live resume against ATS checks.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold flex-grow-1" onclick="showBuilderSection('summary'); generateSummaryWithAI(); toggleMobileAiPanel(false);">
+            <i class="bi bi-stars me-1"></i> Generate AI Summary
+          </button>
+          <a href="{% url 'ats_analyzer:analyze_resume' resume_id=resume.id %}" class="btn btn-sm btn-outline-success fw-semibold flex-grow-1">
+            <i class="bi bi-shield-check me-1"></i> Scan ATS Score
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. PERSONAL INFORMATION -->
+    <div class="builder-section-pane" id="section-personal">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-person me-2 text-primary"></i>Personal Information</h5>
+          <span class="text-xs text-muted">Autosaves as you type</span>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Full Name</label>
+            <input type="text" id="fullNameInput" class="form-control" value="{{ p_info.full_name }}" placeholder="e.g. David Miller" oninput="triggerAutoSave()">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Professional Title</label>
+            <input type="text" id="profTitleInput" class="form-control" value="{{ p_info.professional_title }}" placeholder="e.g. Senior Full Stack Engineer" oninput="triggerAutoSave()">
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Email Address</label>
+            <input type="email" id="emailInput" class="form-control" value="{{ p_info.email }}" placeholder="david@example.com" oninput="triggerAutoSave()">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Phone Number</label>
+            <input type="text" id="phoneInput" class="form-control" value="{{ p_info.phone }}" placeholder="+1 (555) 019-2834" oninput="triggerAutoSave()">
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Location (City, State / Country)</label>
+            <input type="text" id="locationInput" class="form-control" value="{{ p_info.location }}" placeholder="San Francisco, CA" oninput="triggerAutoSave()">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Target Job Role</label>
+            <input type="text" id="targetRoleInput" class="form-control" value="{{ resume.target_job_role }}" placeholder="e.g. Full Stack Developer" oninput="triggerAutoSave()">
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">LinkedIn URL</label>
+            <input type="url" id="linkedinInput" class="form-control" value="{{ p_info.linkedin_url }}" placeholder="https://linkedin.com/in/username" oninput="triggerAutoSave()">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">GitHub URL</label>
+            <input type="url" id="githubInput" class="form-control" value="{{ p_info.github_url }}" placeholder="https://github.com/username" oninput="triggerAutoSave()">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Portfolio / Website</label>
+            <input type="url" id="portfolioInput" class="form-control" value="{{ p_info.portfolio_url }}" placeholder="https://portfolio.dev" oninput="triggerAutoSave()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SUMMARY & OBJECTIVE -->
+    <div class="builder-section-pane d-none" id="section-summary">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-card-text me-2 text-primary"></i>Professional Summary</h5>
+          <button type="button" id="aiSummaryBtn" class="btn btn-sm btn-outline-primary fw-semibold" onclick="generateSummaryWithAI()">
+            <i class="bi bi-stars"></i> Generate with AI
+          </button>
+        </div>
+        <p class="text-muted small">Write 2–4 concise sentences highlighting your years of experience, core technical skills, and career achievements.</p>
+        <textarea id="summaryTextarea" class="form-control mb-4" rows="5" placeholder="Results-driven software engineer with 5+ years of experience building scalable distributed systems..." oninput="triggerAutoSave()">{{ p_info.summary }}</textarea>
+
+        <h6 class="fw-bold text-dark mb-2">Career Objective (Optional for Freshers & Students)</h6>
+        <textarea id="objectiveTextarea" class="form-control" rows="3" placeholder="Motivated computer science graduate seeking an entry-level software engineer role..." oninput="triggerAutoSave()">{{ p_info.career_objective }}</textarea>
+      </div>
+    </div>
+
+    <!-- 3. WORK EXPERIENCE -->
+    <div class="builder-section-pane d-none" id="section-experience">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-briefcase me-2 text-primary"></i>Work Experience</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addExperienceItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Experience
+          </button>
+        </div>
+
+        <div id="experienceItemsContainer">
+          {% for exp in resume.experiences.all %}
+          <div class="experience-item-block border rounded-3 p-3 mb-3 bg-light position-relative">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.experience-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.experience-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.experience-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.experience-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Job Title</label>
+                <input type="text" class="form-control form-control-sm exp-title" value="{{ exp.job_title }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Company Name</label>
+                <input type="text" class="form-control form-control-sm exp-company" value="{{ exp.company }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Location</label>
+                <input type="text" class="form-control form-control-sm exp-location" value="{{ exp.location }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Start Date</label>
+                <input type="text" class="form-control form-control-sm exp-start" value="{{ exp.start_date }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">End Date</label>
+                <input type="text" class="form-control form-control-sm exp-end" value="{{ exp.end_date }}" oninput="triggerAutoSave()">
+              </div>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <label class="form-label small fw-semibold mb-0">Key Responsibilities & Bullet Points</label>
+                <button type="button" class="btn btn-link btn-sm text-purple p-0 text-decoration-none" onclick="improveBulletPointsWithAI(this)">
+                  <i class="bi bi-stars"></i> AI Improve
+                </button>
+              </div>
+              <textarea class="form-control form-control-sm exp-responsibilities" rows="3" oninput="triggerAutoSave()">{{ exp.responsibilities }}</textarea>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-experience" class="text-center py-4 border rounded-3 bg-light {% if resume.experiences.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Don't have work experience yet? You can skip this or add academic projects.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addExperienceItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Experience
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3B. INTERNSHIPS -->
+    <div class="builder-section-pane d-none" id="section-internships">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-building me-2 text-primary"></i>Internships</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addInternshipItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Internship
+          </button>
+        </div>
+
+        <div id="internshipItemsContainer">
+          {% for intern in resume.internships.all %}
+          <div class="internship-item-block border rounded-3 p-3 mb-3 bg-light position-relative">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.internship-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.internship-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.internship-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.internship-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Role / Internship Title</label>
+                <input type="text" class="form-control form-control-sm intern-title" value="{{ intern.job_title }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Organization / Company</label>
+                <input type="text" class="form-control form-control-sm intern-org" value="{{ intern.organization }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Location</label>
+                <input type="text" class="form-control form-control-sm intern-location" value="{{ intern.location }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Start Date</label>
+                <input type="text" class="form-control form-control-sm intern-start" value="{{ intern.start_date }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">End Date</label>
+                <input type="text" class="form-control form-control-sm intern-end" value="{{ intern.end_date }}" oninput="triggerAutoSave()">
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Responsibilities & Contributions</label>
+              <textarea class="form-control form-control-sm intern-desc" rows="3" oninput="triggerAutoSave()">{{ intern.description }}</textarea>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-internships" class="text-center py-4 border rounded-3 bg-light {% if resume.internships.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Add summer internships, co-ops, or industrial training experiences.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addInternshipItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Internship
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. EDUCATION -->
+    <div class="builder-section-pane d-none" id="section-education">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-mortarboard me-2 text-primary"></i>Education</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addEducationItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Education
+          </button>
+        </div>
+
+        <div id="educationItemsContainer">
+          {% for edu in resume.educations.all %}
+          <div class="education-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.education-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.education-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.education-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.education-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Degree / Field of Study</label>
+                <input type="text" class="form-control form-control-sm edu-degree" value="{{ edu.degree }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Institution / University</label>
+                <input type="text" class="form-control form-control-sm edu-institution" value="{{ edu.institution }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Location</label>
+                <input type="text" class="form-control form-control-sm edu-location" value="{{ edu.location }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Start Date</label>
+                <input type="text" class="form-control form-control-sm edu-start" value="{{ edu.start_date }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">End Date</label>
+                <input type="text" class="form-control form-control-sm edu-end" value="{{ edu.end_date }}" oninput="triggerAutoSave()">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-education" class="text-center py-4 border rounded-3 bg-light {% if resume.educations.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Add your highest degree, university, or college program.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addEducationItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Education
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SKILLS -->
+    <div class="builder-section-pane d-none" id="section-skills">
+      <div class="builder-form-card">
+        <h5 class="fw-bold text-dark mb-2"><i class="bi bi-cpu me-2 text-primary"></i>Skills & Core Competencies</h5>
+        <p class="text-muted small mb-3">Add skills relevant to your target role to maximize your ATS keyword match score.</p>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <select id="newSkillCategory" class="form-select">
+              <option value="technical" selected>Technical Skill</option>
+              <option value="soft_skills">Soft Skill</option>
+              <option value="backend">Backend / API</option>
+              <option value="frontend">Frontend / UI</option>
+              <option value="cloud">Cloud & DevOps</option>
+              <option value="database">Database</option>
+              <option value="tools">Developer Tools</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <div class="input-group">
+              <input type="text" id="newSkillInput" class="form-control" placeholder="Type a skill and press Enter (e.g. Python, Teamwork)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSkillTag();}">
+              <button type="button" class="btn btn-primary" onclick="addSkillTag()">Add Skill</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="skillsBadgeContainer" class="p-3 border rounded-3 bg-light min-h-100 mb-3">
+          {% for skill in resume.skills.all %}
+            <span class="badge bg-light text-dark border p-2 d-inline-flex align-items-center gap-2 me-2 mb-2">
+              <span>{{ skill.name }}</span>
+              <span class="text-xs text-muted">({{ skill.get_category_display }})</span>
+              <input type="hidden" class="skill-tag-input" value="{{ skill.name }}">
+              <input type="hidden" class="skill-cat-input" value="{{ skill.category }}">
+              <i class="bi bi-x-circle text-danger cursor-pointer" onclick="removeSkillBadge(this)"></i>
+            </span>
+          {% endfor %}
+        </div>
+
+        <!-- Quick suggestion pills -->
+        <div class="small text-muted mb-1">Quick Add Suggestions:</div>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('Python')">+ Python</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('Django')">+ Django</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('PostgreSQL')">+ PostgreSQL</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('REST APIs')">+ REST APIs</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('Docker')">+ Docker</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('Git')">+ Git</button>
+          <button type="button" class="btn btn-xs btn-outline-secondary" onclick="addSkillTag('Agile/Scrum')">+ Agile/Scrum</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. PROJECTS -->
+    <div class="builder-section-pane d-none" id="section-projects">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-code-slash me-2 text-primary"></i>Projects</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addProjectItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Project
+          </button>
+        </div>
+
+        <div id="projectItemsContainer">
+          {% for proj in resume.projects.all %}
+          <div class="project-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.project-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.project-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.project-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.project-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Project Title</label>
+                <input type="text" class="form-control form-control-sm proj-title" value="{{ proj.title }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tech Stack</label>
+                <input type="text" class="form-control form-control-sm proj-tech" value="{{ proj.technologies }}" oninput="triggerAutoSave()">
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea class="form-control form-control-sm proj-desc" rows="2" oninput="triggerAutoSave()">{{ proj.description }}</textarea>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-projects" class="text-center py-4 border rounded-3 bg-light {% if resume.projects.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Add your best software, research, or capstone projects to show recruiters what you can build.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addProjectItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Project
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. CERTIFICATIONS -->
+    <div class="builder-section-pane d-none" id="section-certifications">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-award me-2 text-primary"></i>Certifications & Credentials</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addCertificationItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Certification
+          </button>
+        </div>
+
+        <div id="certItemsContainer">
+          {% for cert in resume.certifications.all %}
+          <div class="cert-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.cert-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.cert-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.cert-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.cert-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Certification Name</label>
+                <input type="text" class="form-control form-control-sm cert-name" value="{{ cert.name }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Issuing Organization</label>
+                <input type="text" class="form-control form-control-sm cert-org" value="{{ cert.issuing_organization }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Issue Date</label>
+                <input type="text" class="form-control form-control-sm cert-date" value="{{ cert.issue_date }}" placeholder="2025" oninput="triggerAutoSave()">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-certifications" class="text-center py-4 border rounded-3 bg-light {% if resume.certifications.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Showcase verified credentials such as AWS Certified, Google Cloud, or Scrum Master.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addCertificationItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Certification
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. ACHIEVEMENTS -->
+    <div class="builder-section-pane d-none" id="section-achievements">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-trophy me-2 text-warning"></i>Honors & Achievements</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addAchievementItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Achievement
+          </button>
+        </div>
+
+        <div id="achievementItemsContainer">
+          {% for ach in resume.achievements.all %}
+          <div class="achievement-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.achievement-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.achievement-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.achievement-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.achievement-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-5">
+                <label class="form-label small fw-semibold">Achievement / Award Title</label>
+                <input type="text" class="form-control form-control-sm ach-title" value="{{ ach.title }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Issuer / Organization</label>
+                <input type="text" class="form-control form-control-sm ach-issuer" value="{{ ach.issuer }}" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">Date / Year</label>
+                <input type="text" class="form-control form-control-sm ach-date" value="{{ ach.date }}" placeholder="2025" oninput="triggerAutoSave()">
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Impact Description (Optional)</label>
+              <textarea class="form-control form-control-sm ach-desc" rows="2" oninput="triggerAutoSave()">{{ ach.description }}</textarea>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-achievements" class="text-center py-4 border rounded-3 bg-light {% if resume.achievements.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Highlight hackathon wins, employee of the year awards, or scholarship honors.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addAchievementItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Achievement
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. LANGUAGES -->
+    <div class="builder-section-pane d-none" id="section-languages">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-translate me-2 text-primary"></i>Languages</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addLanguageItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Language
+          </button>
+        </div>
+
+        <div id="languageItemsContainer">
+          {% for lang in resume.languages.all %}
+          <div class="language-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.language-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.language-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.language-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.language-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Language</label>
+                <input type="text" class="form-control form-control-sm lang-name" value="{{ lang.name }}" placeholder="e.g. English, Spanish" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Proficiency Level</label>
+                <select class="form-select form-select-sm lang-proficiency" onchange="triggerAutoSave()">
+                  <option value="native" {% if lang.proficiency == 'native' %}selected{% endif %}>Native / Bilingual</option>
+                  <option value="fluent" {% if lang.proficiency == 'fluent' %}selected{% endif %}>Fluent</option>
+                  <option value="professional" {% if lang.proficiency == 'professional' %}selected{% endif %}>Professional Working</option>
+                  <option value="conversational" {% if lang.proficiency == 'conversational' %}selected{% endif %}>Conversational</option>
+                  <option value="basic" {% if lang.proficiency == 'basic' %}selected{% endif %}>Basic / Elementary</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-languages" class="text-center py-4 border rounded-3 bg-light {% if resume.languages.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">List spoken or written languages relevant to international and remote roles.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addLanguageItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add First Language
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. ADDITIONAL SECTIONS -->
+    <div class="builder-section-pane d-none" id="section-additional">
+      <div class="builder-form-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-dark mb-0"><i class="bi bi-journal-plus me-2 text-primary"></i>Additional Sections</h5>
+          <button type="button" class="btn btn-sm btn-primary-gradient fw-semibold" onclick="addAdditionalSectionItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Custom Section
+          </button>
+        </div>
+
+        <div id="additionalItemsContainer">
+          {% for sec in resume.additional_sections.all %}
+          <div class="additional-item-block border rounded-3 p-3 mb-3 bg-light">
+            <div class="d-flex justify-content-end gap-1 mb-2">
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.additional-item-block', -1)" title="Move Up"><i class="bi bi-arrow-up"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="moveItemBlock(this, '.additional-item-block', 1)" title="Move Down"><i class="bi bi-arrow-down"></i></button>
+              <button type="button" class="btn btn-xs btn-light border" onclick="duplicateItemBlock(this, '.additional-item-block')" title="Duplicate"><i class="bi bi-copy"></i></button>
+              <button type="button" class="btn btn-xs btn-outline-danger" onclick="removeItemAndSync(this, '.additional-item-block')" title="Delete"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Section Heading</label>
+                <input type="text" class="form-control form-control-sm add-sec-title" value="{{ sec.section_title }}" placeholder="e.g. Publications, Volunteering" oninput="triggerAutoSave()">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Section Category</label>
+                <select class="form-select form-select-sm add-sec-type" onchange="triggerAutoSave()">
+                  <option value="publication" {% if sec.section_type == 'publication' %}selected{% endif %}>Publication</option>
+                  <option value="volunteer" {% if sec.section_type == 'volunteer' %}selected{% endif %}>Volunteer Experience</option>
+                  <option value="leadership" {% if sec.section_type == 'leadership' %}selected{% endif %}>Leadership Experience</option>
+                  <option value="hobby" {% if sec.section_type == 'hobby' %}selected{% endif %}>Interest / Hobby</option>
+                  <option value="custom" {% if sec.section_type == 'custom' %}selected{% endif %}>Custom Section</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Section Details</label>
+              <textarea class="form-control form-control-sm add-sec-content" rows="3" oninput="triggerAutoSave()">{{ sec.content }}</textarea>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="empty-additional" class="text-center py-4 border rounded-3 bg-light {% if resume.additional_sections.exists %}d-none{% endif %}">
+          <p class="text-muted small mb-2">Add publications, volunteer work, open-source leadership, or custom career sections.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="addAdditionalSectionItem()">
+            <i class="bi bi-plus-lg me-1"></i> Add Custom Section
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. TEMPLATE & DESIGN CUSTOMIZATION -->
+    <div class="builder-section-pane d-none" id="section-design">
+      <div class="builder-form-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <h5 class="fw-bold text-dark mb-0"><i class="bi bi-palette me-2 text-primary"></i>Template & Styling Engine</h5>
+            <p class="text-muted small mb-0">Choose from 60+ responsive ATS-tested layouts. All resume content is 100% preserved when switching.</p>
+          </div>
+          <a href="{% url 'templates_manager:gallery' %}?resume_id={{ resume.id }}" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">
+            <i class="bi bi-grid-3x3-gap me-1"></i> Browse Full Gallery
+          </a>
+        </div>
+
+        <!-- Template Change Status Alert Container -->
+        <div id="templateChangeAlert" class="alert d-none py-2 px-3 small rounded-3 mb-3" role="alert"></div>
+
+        <!-- Active Template Summary Card -->
+        <div class="card border rounded-3 p-3 mb-4 bg-light shadow-sm" id="builderActiveTemplateSummary">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="rounded-2 d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" id="activeTemplateBadgeIcon" style="width: 48px; height: 48px; background: linear-gradient(135deg, {{ resume.primary_color|default:'#4F46E5' }}, {{ resume.accent_color|default:'#7C3AED' }});">
+                <i class="bi bi-file-earmark-richtext fs-4"></i>
+              </div>
+              <div>
+                <div class="d-flex align-items-center gap-2">
+                  <h6 class="fw-bold text-dark mb-0" id="activeTemplateNameLabel">{{ resume.template.name|default:'Modern Professional' }}</h6>
+                  <span class="badge {% if resume.template.is_premium %}bg-warning text-dark{% else %}bg-success-subtle text-success border border-success-subtle{% endif %}" id="activeTemplateTierBadge">
+                    {% if resume.template.is_premium %}PRO{% else %}FREE{% endif %}
+                  </span>
+                  {% if resume.template.ats_optimized %}
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="activeTemplateAtsBadge">ATS Optimized</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted small mt-1">
+                  Category: <span class="fw-semibold text-secondary" id="activeTemplateCategoryLabel">{{ resume.template.category.name|default:'Professional' }}</span> |
+                  Layout: <span class="text-secondary" id="activeTemplateLayoutLabel">{{ resume.template.get_layout_type_display|default:'Two Column Left' }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-primary btn-sm fw-semibold shadow-sm" id="applyTemplateBtn" onclick="applySelectedTemplateFromDropdown()">
+                <i class="bi bi-check2-circle me-1"></i> Apply Template
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-semibold mb-0" for="activeTemplateSelect">Select Template (60+ Available)</label>
+            <span class="text-muted small" id="templateSelectHint">Select a template and click "Apply Template"</span>
+          </div>
+          <div class="input-group">
+            <select id="activeTemplateSelect" class="form-select">
+              {% for t in templates %}
+                <option value="{{ t.code }}" data-id="{{ t.id }}" data-name="{{ t.name }}" data-category="{{ t.category.name }}" data-layout="{{ t.get_layout_type_display }}" data-premium="{{ t.is_premium|yesno:'true,false' }}" data-ats="{{ t.ats_optimized|yesno:'true,false' }}" data-primary="{{ t.default_primary_color }}" data-accent="{{ t.default_secondary_color }}" {% if resume.template.code == t.code or resume.template.id == t.id %}selected{% endif %}>
+                  {{ t.name }} ({{ t.category.name }}) {% if t.is_premium %}[PRO]{% else %}[FREE]{% endif %} {% if t.ats_optimized %}[ATS]{% endif %}
+                </option>
+              {% endfor %}
+            </select>
+            <button type="button" class="btn btn-primary fw-semibold" id="applyTemplateDropdownBtn" onclick="applySelectedTemplateFromDropdown()">
+              <i class="bi bi-arrow-repeat me-1"></i> Apply
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Primary Color Accent</label>
+            <div class="d-flex align-items-center gap-2">
+              <input type="color" id="primaryColorPicker" class="form-control form-control-color" value="{{ resume.primary_color|default:'#4F46E5' }}">
+              <span class="small text-muted">Headers & Accents</span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Secondary Accent</label>
+            <div class="d-flex align-items-center gap-2">
+              <input type="color" id="accentColorPicker" class="form-control form-control-color" value="{{ resume.accent_color|default:'#7C3AED' }}">
+              <span class="small text-muted">Badges & Sub-items</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Font Family</label>
+            <select id="fontFamilySelect" class="form-select">
+              <option value="'Inter', sans-serif" {% if resume.font_family == "'Inter', sans-serif" %}selected{% endif %}>Inter (Modern Sans)</option>
+              <option value="'Georgia', serif" {% if resume.font_family == "'Georgia', serif" %}selected{% endif %}>Georgia (Classic Serif)</option>
+              <option value="'Plus Jakarta Sans', sans-serif" {% if resume.font_family == "'Plus Jakarta Sans', sans-serif" %}selected{% endif %}>Plus Jakarta Sans</option>
+              <option value="'Roboto', sans-serif" {% if resume.font_family == "'Roboto', sans-serif" %}selected{% endif %}>Roboto</option>
+              <option value="'JetBrains Mono', monospace" {% if resume.font_family == "'JetBrains Mono', monospace" %}selected{% endif %}>JetBrains Mono (Tech)</option>
+            </select>
+          </div>
+          <div class="col-md-6 d-flex align-items-center pt-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="showPhotoCheck" {% if resume.show_profile_photo %}checked{% endif %} onchange="triggerAutoSave()">
+              <label class="form-check-label small fw-semibold" for="showPhotoCheck">Display Profile Photo</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT COLUMN: Live A4 Resume Preview -->
+  <aside class="builder-right-pane">
+    <div class="preview-toolbar">
+      <span class="small fw-bold text-dark"><i class="bi bi-eye text-primary me-1"></i> Live A4 Preview</span>
+      <div class="d-flex align-items-center gap-1">
+        <div class="btn-group btn-group-sm me-1">
+          <button type="button" class="btn btn-light border btn-xs" onclick="adjustPreviewZoom(-0.05)" title="Zoom Out"><i class="bi bi-dash"></i></button>
+          <span class="btn btn-light border btn-xs fw-bold" id="builderZoomReadout" onclick="updateA4PreviewScale()" title="Reset to Fit">Fit</span>
+          <button type="button" class="btn btn-light border btn-xs" onclick="adjustPreviewZoom(0.05)" title="Zoom In"><i class="bi bi-plus"></i></button>
+        </div>
+        <button type="button" class="btn btn-xs btn-outline-danger" id="previewPanePdfBtn" onclick="triggerPdfDownload(this, '{{ resume.id }}')" title="Download PDF">
+          <i class="bi bi-file-earmark-pdf"></i> PDF
+        </button>
+        <a href="{% url 'resumes:export_docx' resume_id=resume.id %}" class="btn btn-xs btn-outline-primary" title="Download DOCX">
+          <i class="bi bi-file-earmark-word"></i> DOCX
+        </a>
+      </div>
+    </div>
+
+    <div class="preview-scroll-area">
+      <div class="a4-scale-wrapper">
+        <div class="a4-sizer" id="builderA4Sizer">
+          <div class="a4-sheet" id="liveResumePreview">
+            {{ rendered_preview|safe }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Builder Section Drawer Backdrop (<1200px) -->
+<div class="builder-drawer-backdrop d-xl-none" id="builderDrawerBackdrop" onclick="toggleBuilderDrawer(false)"></div>
+
+<!-- Switch Template Confirmation Modal -->
+<div class="modal fade" id="switchTemplateConfirmModal" tabindex="-1" aria-labelledby="switchTemplateConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom-0 pb-0">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <i class="bi bi-layout-text-window-reverse fs-5"></i>
+          </div>
+          <h5 class="modal-title fw-bold text-dark" id="switchTemplateConfirmModalLabel">Change Resume Template?</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <p class="text-secondary mb-3">
+          Your resume content will be preserved. Only its design and layout will change.
+        </p>
+        <div class="bg-light p-3 rounded-3 border">
+          <div class="small text-muted mb-1">New Template:</div>
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="fw-bold text-dark fs-6" id="modalTargetTemplateName">Template Name</span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="modalTargetTemplateTier">FREE</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light border fw-semibold" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary fw-semibold" id="confirmSwitchTemplateBtn" onclick="confirmTemplateSwitchAction()">
+          <span class="spinner-border spinner-border-sm me-1 d-none" id="modalSwitchSpinner"></span>
+          <i class="bi bi-check2-circle me-1" id="modalSwitchIcon"></i> Apply New Template
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Sticky Bottom Action Bar -->
+<div class="builder-mobile-bottom-bar d-lg-none">
+  <div id="mobileSaveStatus" class="small fw-semibold text-muted text-truncate">
+    <i class="bi bi-cloud-check text-success"></i> Saved
+  </div>
+  <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+    <button type="button" class="btn btn-xs btn-outline-primary fw-semibold" onclick="performSave(true)">
+      <i class="bi bi-floppy"></i> Save
+    </button>
+    <button type="button" class="btn btn-xs btn-light border fw-semibold" onclick="toggleBuilderDrawer(true)">
+      <i class="bi bi-list-ul"></i> Sections
+    </button>
+    <button type="button" class="btn btn-xs btn-outline-secondary fw-semibold" id="mobileBottomPreviewBtn" onclick="switchBuilderView(document.getElementById('tabBtnPreview')?.classList.contains('active') ? 'form' : 'preview')">
+      <i class="bi bi-eye"></i> Preview
+    </button>
+    <button type="button" class="btn btn-xs btn-danger fw-semibold" id="mobileBottomPdfBtn" onclick="triggerPdfDownload(this, '{{ resume.id }}')" title="Download PDF">
+      <i class="bi bi-file-earmark-pdf"></i> PDF
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/resume-builder.js"></script>
+{% endblock %}

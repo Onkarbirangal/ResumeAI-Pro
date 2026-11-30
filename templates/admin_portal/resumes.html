@@ -1,0 +1,72 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Resumes Directory – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">All Platform Resumes</h3>
+  <p class="text-muted small mb-0">Monitor all candidate documents created across the SaaS system.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-10">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by resume title or user email..." value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4F46E5; border:none;">Search</button>
+    </div>
+  </form>
+</div>
+
+<div class="admin-table shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead>
+        <tr>
+          <th>Resume ID</th>
+          <th>Title / Role</th>
+          <th>Owner</th>
+          <th>Template</th>
+          <th>Score</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resumes %}
+        <tr>
+          <td class="text-muted fw-bold">#{{ r.id }}</td>
+          <td>
+            <div class="fw-bold text-dark">{{ r.title }}</div>
+            <div class="text-xs text-muted">{{ r.target_job_role|default:'General' }}</div>
+          </td>
+          <td>{{ r.user.email }}</td>
+          <td><span class="badge bg-light text-dark border">{{ r.template.name|default:'Default' }}</span></td>
+          <td><span class="badge bg-primary">{{ r.completion_percentage }}%</span></td>
+          <td class="text-muted">{{ r.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No resumes found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Resume pagination" class="mt-4">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

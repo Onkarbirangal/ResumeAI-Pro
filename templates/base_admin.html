@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Enterprise Admin Portal – ResumeAI Pro{% endblock %}</title>
+
+  <!-- Local Vendor Styles (Bootstrap 5 + Bootstrap Icons) -->
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+
+  <!-- Centralized Design System CSS -->
+  <link rel="stylesheet" href="/static/css/design-system.css">
+
+  <!-- Admin Custom CSS -->
+  <link rel="stylesheet" href="/static/css/admin-dashboard.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-portal-body">
+
+  <div class="admin-layout">
+    <!-- ADMIN DARK NAVY SIDEBAR (23 Distinct Items as Specified) -->
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-header">
+        <a href="{% url 'admin_portal:dashboard' %}" class="admin-brand">
+          <i class="bi bi-shield-lock text-primary"></i>
+          <span>ResumeAI</span>
+          <span class="admin-pill">ADMIN</span>
+        </a>
+        <button class="btn btn-sm btn-ghost text-light border-0 d-lg-none" type="button" id="adminSidebarCloseBtn" aria-label="Close Sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <div class="admin-nav">
+        <!-- 1. CORE -->
+        <div class="admin-nav-category">Main Control</div>
+        <a href="{% url 'admin_portal:dashboard' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-speedometer2"></i> <span class="admin-nav-label">1. Overview</span>
+        </a>
+
+        <!-- 2. USER MANAGEMENT -->
+        <div class="admin-nav-category mt-3">Identity & Roles</div>
+        <a href="{% url 'admin_portal:users' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'users' or request.resolver_match.url_name == 'user_detail' %}active{% endif %}">
+          <i class="bi bi-people-fill"></i> <span class="admin-nav-label">2. Users</span>
+        </a>
+        <a href="{% url 'admin_portal:roles' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'roles' or request.resolver_match.url_name == 'role_create' or request.resolver_match.url_name == 'role_edit' %}active{% endif %}">
+          <i class="bi bi-person-badge-fill"></i> <span class="admin-nav-label">3. Admin Roles</span>
+        </a>
+        <a href="{% url 'admin_portal:permissions' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'permissions' %}active{% endif %}">
+          <i class="bi bi-grid-3x3-gap-fill"></i> <span class="admin-nav-label">Permissions Matrix</span>
+        </a>
+
+        <!-- 3. RESUMES & TEMPLATES -->
+        <div class="admin-nav-category mt-3">Content Assets</div>
+        <a href="{% url 'admin_portal:resumes' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'resumes' %}active{% endif %}">
+          <i class="bi bi-file-earmark-text-fill"></i> <span class="admin-nav-label">4. Resumes</span>
+        </a>
+        <a href="{% url 'admin_portal:templates' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'templates' %}active{% endif %}">
+          <i class="bi bi-palette2"></i> <span class="admin-nav-label">5. Templates (60+)</span>
+        </a>
+        <a href="{% url 'admin_portal:template_categories' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'template_categories' %}active{% endif %}">
+          <i class="bi bi-tags-fill"></i> <span class="admin-nav-label">6. Categories</span>
+        </a>
+
+        <!-- 4. AI & SMART ENGINES -->
+        <div class="admin-nav-category mt-3">AI & Engine Settings</div>
+        <a href="{% url 'admin_portal:ai_management' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'ai_management' %}active{% endif %}">
+          <i class="bi bi-robot"></i> <span class="admin-nav-label">7. AI Management</span>
+        </a>
+        <a href="{% url 'admin_portal:ai_usage' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'ai_usage' %}active{% endif %}">
+          <i class="bi bi-activity"></i> <span class="admin-nav-label">8. AI Usage & Logs</span>
+        </a>
+        <a href="{% url 'admin_portal:ats_analytics' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'ats_analytics' %}active{% endif %}">
+          <i class="bi bi-cpu-fill"></i> <span class="admin-nav-label">9. ATS Analytics</span>
+        </a>
+        <a href="{% url 'admin_portal:job_matching' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'job_matching' %}active{% endif %}">
+          <i class="bi bi-briefcase-fill"></i> <span class="admin-nav-label">10. Job Matching</span>
+        </a>
+
+        <!-- 5. MONETIZATION -->
+        <div class="admin-nav-category mt-3">Billing & Revenue</div>
+        <a href="{% url 'admin_portal:subscriptions' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'subscriptions' %}active{% endif %}">
+          <i class="bi bi-credit-card-2-front-fill"></i> <span class="admin-nav-label">11. Subscriptions</span>
+        </a>
+        <a href="{% url 'admin_portal:payments' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'payments' %}active{% endif %}">
+          <i class="bi bi-cash-stack"></i> <span class="admin-nav-label">12. Payments</span>
+        </a>
+        <a href="{% url 'admin_portal:coupons' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'coupons' %}active{% endif %}">
+          <i class="bi bi-ticket-perforated-fill"></i> <span class="admin-nav-label">13. Coupons</span>
+        </a>
+
+        <!-- 6. SUPPORT & FEEDBACK -->
+        <div class="admin-nav-category mt-3">Support & Feedback</div>
+        <a href="{% url 'admin_portal:feedback' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'feedback' %}active{% endif %}">
+          <i class="bi bi-star-fill"></i> <span class="admin-nav-label">14. Feedback</span>
+        </a>
+        <a href="{% url 'admin_portal:tickets' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'tickets' or request.resolver_match.url_name == 'ticket_detail' %}active{% endif %}">
+          <i class="bi bi-chat-left-dots-fill"></i> <span class="admin-nav-label">15. Support Tickets</span>
+        </a>
+        <a href="{% url 'admin_portal:notifications' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+          <i class="bi bi-bell-fill"></i> <span class="admin-nav-label">16. Notifications</span>
+        </a>
+
+        <!-- 7. SYSTEM & AUDIT -->
+        <div class="admin-nav-category mt-3">Governance & Config</div>
+        <a href="{% url 'admin_portal:reports' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+          <i class="bi bi-bar-chart-line-fill"></i> <span class="admin-nav-label">17. Reports</span>
+        </a>
+        <a href="{% url 'admin_portal:audit_logs' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'audit_logs' %}active{% endif %}">
+          <i class="bi bi-shield-check"></i> <span class="admin-nav-label">18. Audit Logs</span>
+        </a>
+        <a href="{% url 'admin_portal:cms' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'cms' %}active{% endif %}">
+          <i class="bi bi-layout-text-window"></i> <span class="admin-nav-label">19. Website CMS</span>
+        </a>
+        <a href="{% url 'admin_portal:system_health' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'system_health' %}active{% endif %}">
+          <i class="bi bi-heart-pulse-fill"></i> <span class="admin-nav-label">System Health</span>
+        </a>
+        <a href="{% url 'admin_portal:email_settings' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'email_settings' %}active{% endif %}">
+          <i class="bi bi-envelope-at-fill"></i> <span class="admin-nav-label">20. Email Settings</span>
+        </a>
+        <a href="{% url 'admin_portal:security' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'security' %}active{% endif %}">
+          <i class="bi bi-lock-fill"></i> <span class="admin-nav-label">21. Security Settings</span>
+        </a>
+        <a href="{% url 'admin_portal:settings' %}" class="admin-nav-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+          <i class="bi bi-sliders"></i> <span class="admin-nav-label">22. General Settings</span>
+        </a>
+        <a href="{% url 'admin_portal:logout' %}" class="admin-nav-item text-danger">
+          <i class="bi bi-box-arrow-right text-danger"></i> <span class="admin-nav-label">23. Logout</span>
+        </a>
+      </div>
+
+      <div class="admin-sidebar-footer">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center" style="width:32px; height:32px; font-weight:700; font-size:0.85rem;">
+            A
+          </div>
+          <div class="overflow-hidden">
+            <div class="text-white small fw-bold text-truncate">{{ user.username }}</div>
+            <div class="text-secondary text-xs text-truncate">
+              {% if user.is_superuser %}Super Admin{% else %}Administrator{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ADMIN MAIN WRAPPER -->
+    <div class="admin-main-wrapper" id="adminMainWrapper">
+      <header class="admin-topbar gap-2">
+        <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
+          <button class="btn btn-sm btn-light border d-lg-none px-2 flex-shrink-0" type="button" id="adminSidebarToggle" aria-label="Toggle Admin Menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <button class="btn btn-sm btn-ghost border-0 text-secondary d-none d-lg-inline-flex p-1 flex-shrink-0" type="button" id="adminDesktopSidebarToggle" title="Collapse sidebar" aria-label="Collapse sidebar">
+            <i class="bi bi-layout-sidebar-inset fs-5"></i>
+          </button>
+          <span class="badge bg-dark border text-light d-none d-sm-inline-flex align-items-center gap-1 text-truncate">
+            <i class="bi bi-shield me-1"></i>Secure Admin Environment
+          </span>
+          <span class="fw-bold text-dark small d-sm-none text-truncate">Admin Portal</span>
+          <span class="text-muted small d-none d-md-inline">|</span>
+          <span class="text-muted small d-none d-md-inline">Enterprise Control</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0">
+          <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex" target="_blank">
+            <i class="bi bi-box-arrow-up-right me-1"></i> User Portal
+          </a>
+          <a href="{% url 'core:home' %}" class="btn btn-outline-secondary btn-sm d-none d-md-inline-flex" target="_blank">
+            <i class="bi bi-globe me-1"></i> Public
+          </a>
+          <a href="{% url 'admin_portal:logout' %}" class="btn btn-danger btn-sm px-2 px-sm-3" aria-label="Sign Out">
+            <i class="bi bi-box-arrow-right me-sm-1"></i> <span class="d-none d-sm-inline">Sign Out</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Global Messages -->
+      {% if messages %}
+      <div class="px-4 pt-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <main class="admin-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Admin Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="adminSidebarBackdrop"></div>
+
+  <!-- Bootstrap JS & Chart.js (Local Bundled) -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/static/vendor/chartjs/chart.umd.min.js"></script>
+
+  <!-- Mobile Off-Canvas Admin Sidebar Controller -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.querySelector('.admin-sidebar');
+    const toggleBtn = document.getElementById('adminSidebarToggle');
+    const closeBtn = document.getElementById('adminSidebarCloseBtn');
+    const backdrop = document.getElementById('adminSidebarBackdrop');
+
+    function openSidebar() {
+      if (sidebar && backdrop) {
+        sidebar.classList.add('show-mobile');
+        backdrop.classList.add('show');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      if (sidebar && backdrop) {
+        sidebar.classList.remove('show-mobile');
+        backdrop.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && sidebar && sidebar.classList.contains('show-mobile')) {
+        closeSidebar();
+      }
+    });
+
+    // Close when navigating on mobile
+    const navItems = document.querySelectorAll('.admin-nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        if (window.innerWidth < 992) {
+          closeSidebar();
+        }
+      });
+    });
+
+    // Desktop Admin Sidebar Collapse Toggle & Dynamic Tooltips
+    const desktopToggle = document.getElementById('adminDesktopSidebarToggle');
+    const mainWrapper = document.getElementById('adminMainWrapper');
+
+    function syncAdminTooltips() {
+      const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+      navItems.forEach(item => {
+        const label = item.querySelector('.admin-nav-label')?.textContent?.trim();
+        const existingTooltip = bootstrap.Tooltip.getInstance(item);
+        if (isCollapsed && label) {
+          item.setAttribute('data-bs-title', label);
+          item.setAttribute('data-bs-placement', 'right');
+          if (!existingTooltip) new bootstrap.Tooltip(item);
+        } else {
+          item.removeAttribute('data-bs-title');
+          if (existingTooltip) existingTooltip.dispose();
+        }
+      });
+    }
+
+    if (desktopToggle && sidebar && mainWrapper) {
+      if (localStorage.getItem('resumeai_admin_sidebar_collapsed') === 'true' && window.innerWidth >= 992) {
+        sidebar.classList.add('collapsed');
+        mainWrapper.classList.add('expanded');
+      }
+      syncAdminTooltips();
+
+      desktopToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        mainWrapper.classList.toggle('expanded');
+        localStorage.setItem('resumeai_admin_sidebar_collapsed', sidebar.classList.contains('collapsed'));
+        syncAdminTooltips();
+      });
+    }
+  });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

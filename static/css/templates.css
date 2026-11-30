@@ -1,0 +1,669 @@
+/* ==========================================================================
+   RESUMEAI PRO - 60 DISTINCT TEMPLATE DESIGN SYSTEMS
+   ========================================================================== */
+
+/* Base A4 Resume Canvas */
+.resume-paper {
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 9.5pt;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.resume-paper a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY A: PROFESSIONAL TEMPLATES (1-10)
+   -------------------------------------------------------------------------- */
+
+/* 1. Modern Professional: Navy two-column left */
+.tpl-modern_professional {
+  display: grid;
+  grid-template-columns: 32% 68%;
+  min-height: 100%;
+}
+.tpl-modern_professional .sidebar-col {
+  background: #f8fafc;
+  border-right: 2px solid var(--tpl-primary, #1e3a8a);
+  padding: 18mm 12mm;
+}
+.tpl-modern_professional .main-col {
+  padding: 18mm 14mm;
+}
+.tpl-modern_professional .sec-title {
+  color: var(--tpl-primary, #1e3a8a);
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid var(--tpl-primary, #1e3a8a);
+  padding-bottom: 3px;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+
+/* 2. Classic Professional: Timeless single-column serif */
+.tpl-classic_professional {
+  font-family: 'Georgia', serif;
+  padding: 20mm 18mm;
+  color: #1f2937;
+}
+.tpl-classic_professional .header-wrap {
+  text-align: center;
+  border-bottom: 2px solid #374151;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.tpl-classic_professional .sec-title {
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #111827;
+  border-bottom: 1px solid #9ca3af;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+  letter-spacing: 0.08em;
+}
+
+/* 3. Corporate Executive: Executive split with dark header bar */
+.tpl-corporate_executive .top-banner {
+  background: var(--tpl-primary, #0f172a);
+  color: #ffffff;
+  padding: 16mm 16mm 12mm;
+}
+.tpl-corporate_executive .banner-name {
+  font-size: 22pt;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.tpl-corporate_executive .body-wrap {
+  padding: 12mm 16mm;
+  display: grid;
+  grid-template-columns: 65% 35%;
+  gap: 16px;
+}
+
+/* 4. Minimal Professional: High white-space, subtle rules */
+.tpl-minimal_professional {
+  padding: 20mm 18mm;
+  font-family: 'Inter', sans-serif;
+}
+.tpl-minimal_professional .sec-title {
+  font-size: 9pt;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin: 14px 0 6px;
+}
+
+/* 5. Elegant Professional: Royal purple right-sidebar */
+.tpl-elegant_professional {
+  display: grid;
+  grid-template-columns: 68% 32%;
+  font-family: 'Lora', serif;
+}
+.tpl-elegant_professional .main-col {
+  padding: 18mm 14mm;
+}
+.tpl-elegant_professional .sidebar-col {
+  background: #faf5ff;
+  border-left: 2px solid var(--tpl-primary, #4c1d95);
+  padding: 18mm 10mm;
+}
+
+/* 6. Clean Business: Sky blue boxed callouts */
+.tpl-clean_business {
+  padding: 16mm;
+  border-top: 8px solid var(--tpl-primary, #0369a1);
+}
+.tpl-clean_business .sec-title {
+  color: var(--tpl-primary, #0369a1);
+  font-size: 11pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1.5px solid #e0f2fe;
+  padding-bottom: 4px;
+  margin: 12px 0 6px;
+}
+
+/* 7. Premium Corporate: Full-width teal banner */
+.tpl-premium_corporate .banner {
+  background: var(--tpl-primary, #134e4a);
+  color: white;
+  padding: 14mm 16mm;
+}
+.tpl-premium_corporate .content-area {
+  padding: 14mm 16mm;
+}
+
+/* 8. Contemporary Professional: Geometric markers */
+.tpl-contemporary_professional {
+  padding: 18mm 16mm;
+}
+.tpl-contemporary_professional .sec-title {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 4px 10px;
+  border-left: 4px solid #2563eb;
+  font-weight: 700;
+  font-size: 10.5pt;
+  margin: 12px 0 8px;
+}
+
+/* 9. International Professional: Europass style with languages */
+.tpl-international_professional {
+  display: grid;
+  grid-template-columns: 30% 70%;
+  border-top: 4px solid #047857;
+}
+.tpl-international_professional .sidebar-col {
+  background: #f0fdf4;
+  padding: 16mm 10mm;
+}
+.tpl-international_professional .main-col {
+  padding: 16mm 14mm;
+}
+
+/* 10. Traditional Professional: Government standard */
+.tpl-traditional_professional {
+  font-family: 'Times New Roman', serif;
+  padding: 22mm 18mm;
+  text-align: justify;
+}
+.tpl-traditional_professional .sec-title {
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1px solid #111;
+  margin: 14px 0 6px;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY B: ATS-FRIENDLY TEMPLATES (11-20)
+   Strictly Linear, 100% Machine-Readable, Standard Headings
+   -------------------------------------------------------------------------- */
+
+.tpl-ats_classic,
+.tpl-ats_modern,
+.tpl-ats_minimal,
+.tpl-ats_single_column,
+.tpl-ats_professional,
+.tpl-ats_executive,
+.tpl-ats_technical,
+.tpl-ats_fresher,
+.tpl-ats_corporate,
+.tpl-ats_academic {
+  padding: 18mm 16mm;
+  display: block !important; /* Force linear flow */
+}
+
+/* ATS Headings */
+.tpl-ats_classic .sec-title,
+.tpl-ats_single_column .sec-title {
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1px solid #000000;
+  margin: 12px 0 6px;
+  padding-bottom: 2px;
+}
+
+.tpl-ats_modern .sec-title {
+  color: #1e293b;
+  font-size: 11pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 2px solid #cbd5e1;
+  margin: 12px 0 6px;
+}
+
+.tpl-ats_technical .skills-highlight {
+  background: #f8fafc;
+  border-left: 3px solid #059669;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.tpl-ats_executive .sec-title {
+  color: #312e81;
+  font-size: 11.5pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1.5px solid #4338ca;
+  margin: 14px 0 6px;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY C: STUDENT & FRESHER TEMPLATES (21-30)
+   -------------------------------------------------------------------------- */
+
+/* 21. College Student: Blue badge styling */
+.tpl-college_student {
+  display: grid;
+  grid-template-columns: 34% 66%;
+}
+.tpl-college_student .sidebar-col {
+  background: #eff6ff;
+  padding: 16mm 10mm;
+}
+.tpl-college_student .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 22. University Student: Purple header badge */
+.tpl-university_student .uni-header {
+  background: #7c3aed;
+  color: white;
+  padding: 14mm 16mm;
+}
+.tpl-university_student .body-wrap {
+  padding: 14mm 16mm;
+}
+
+/* 23. Fresher Professional: Clean green accents */
+.tpl-fresher_professional {
+  padding: 16mm;
+  border-left: 6px solid #0284c7;
+}
+
+/* 24. First Job Resume: Friendly modern typography */
+.tpl-first_job_resume {
+  padding: 16mm;
+  font-family: 'Inter', sans-serif;
+}
+.tpl-first_job_resume .sec-title {
+  color: #16a34a;
+  font-size: 11pt;
+  font-weight: 700;
+  border-bottom: 2px solid #dcfce7;
+  padding-bottom: 3px;
+  margin: 12px 0 6px;
+}
+
+/* 25. Internship Resume: Orange energetic vibe */
+.tpl-internship_resume {
+  display: grid;
+  grid-template-columns: 32% 68%;
+}
+.tpl-internship_resume .sidebar-col {
+  background: #fff7ed;
+  border-right: 2px solid #ea580c;
+  padding: 16mm 10mm;
+}
+.tpl-internship_resume .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 29. Student Developer: Monospace code styling */
+.tpl-student_developer {
+  font-family: 'Fira Code', monospace, sans-serif;
+  padding: 16mm;
+  background: #ffffff;
+}
+.tpl-student_developer .terminal-header {
+  border-bottom: 2px solid #10b981;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.tpl-student_developer .sec-title {
+  color: #059669;
+  font-size: 10pt;
+  font-weight: 700;
+  margin: 10px 0 4px;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY D: SOFTWARE & IT TEMPLATES (31-40)
+   -------------------------------------------------------------------------- */
+
+/* 31. Software Engineer: Modern split tech layout */
+.tpl-software_engineer {
+  display: grid;
+  grid-template-columns: 32% 68%;
+}
+.tpl-software_engineer .sidebar-col {
+  background: #f8fafc;
+  border-right: 2px solid #3b82f6;
+  padding: 16mm 10mm;
+}
+.tpl-software_engineer .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 32. Python Developer: Official Python color system */
+.tpl-python_developer {
+  padding: 16mm;
+  border-top: 5px solid #306998;
+}
+.tpl-python_developer .sec-title {
+  color: #306998;
+  border-bottom: 2px solid #ffd43b;
+  font-size: 11pt;
+  font-weight: 700;
+  padding-bottom: 3px;
+  margin: 12px 0 6px;
+}
+
+/* 33. Django Developer: Dark emerald green */
+.tpl-django_developer {
+  display: grid;
+  grid-template-columns: 30% 70%;
+}
+.tpl-django_developer .sidebar-col {
+  background: #092e20;
+  color: #f0fdf4;
+  padding: 16mm 10mm;
+}
+.tpl-django_developer .sidebar-col a,
+.tpl-django_developer .sidebar-col .text-muted {
+  color: #bbf7d0 !important;
+}
+.tpl-django_developer .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 34. Full Stack Developer: Grid layout */
+.tpl-full_stack_developer {
+  padding: 16mm;
+}
+.tpl-full_stack_developer .sec-title {
+  color: #7c3aed;
+  font-weight: 700;
+  border-bottom: 1.5px solid #ddd6fe;
+  padding-bottom: 2px;
+  margin: 10px 0 4px;
+}
+
+/* 37. Frontend Developer: Pink/Modern aesthetic */
+.tpl-frontend_developer .banner {
+  background: linear-gradient(135deg, #ec4899, #f43f5e);
+  color: white;
+  padding: 12mm 16mm;
+}
+.tpl-frontend_developer .body-wrap {
+  padding: 12mm 16mm;
+}
+
+/* 38. Backend Developer: High-density monospace elements */
+.tpl-backend_developer {
+  padding: 16mm;
+  font-family: 'JetBrains Mono', monospace, sans-serif;
+  font-size: 9pt;
+}
+.tpl-backend_developer .sec-title {
+  color: #0ea5e9;
+  border-bottom: 1px dashed #94a3b8;
+  font-weight: 700;
+  margin: 10px 0 4px;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY E: BUSINESS & SPECIALIZED (41-50)
+   -------------------------------------------------------------------------- */
+
+/* 41. Business Analyst: Clean teal headers */
+.tpl-business_analyst {
+  padding: 16mm;
+  border-top: 4px solid #0f766e;
+}
+.tpl-business_analyst .sec-title {
+  color: #0f766e;
+  font-size: 11pt;
+  font-weight: 700;
+  border-bottom: 1px solid #ccfbf1;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+/* 45. UI/UX Designer: Asymmetrical modern elegance */
+.tpl-ui_ux_designer {
+  padding: 20mm 18mm;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.tpl-ui_ux_designer .designer-header {
+  margin-bottom: 18px;
+}
+.tpl-ui_ux_designer .sec-title {
+  font-size: 9.5pt;
+  font-weight: 800;
+  color: #18181b;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin: 14px 0 6px;
+}
+
+/* 47. Cybersecurity Pro: Terminal Dark accents */
+.tpl-cybersecurity_pro {
+  padding: 16mm;
+  border-left: 5px solid #10b981;
+}
+.tpl-cybersecurity_pro .sec-title {
+  color: #111827;
+  font-size: 11pt;
+  font-weight: 700;
+  border-bottom: 2px solid #10b981;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+/* --------------------------------------------------------------------------
+   CATEGORY F & G: CREATIVE, SPECIALIZED & CAREER TEMPLATES (51-60)
+   -------------------------------------------------------------------------- */
+
+/* 51. Creative Modern: Rose header */
+.tpl-creative_modern .banner {
+  background: #831843;
+  color: white;
+  padding: 14mm 16mm;
+}
+.tpl-creative_modern .body-wrap {
+  padding: 14mm 16mm;
+}
+
+/* 56. Medical Professional: Clean cyan clinical */
+.tpl-medical_professional {
+  display: grid;
+  grid-template-columns: 32% 68%;
+}
+.tpl-medical_professional .sidebar-col {
+  background: #ecfeff;
+  border-right: 2px solid #0e7490;
+  padding: 16mm 10mm;
+}
+.tpl-medical_professional .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 57. Teaching Professional: Warm academic green */
+.tpl-teaching_professional {
+  font-family: 'Georgia', serif;
+  padding: 18mm 16mm;
+  border-top: 4px solid #15803d;
+}
+
+/* 58. Sales Professional: Amber metric-focused */
+.tpl-sales_professional {
+  padding: 16mm;
+}
+.tpl-sales_professional .sec-title {
+  color: #b45309;
+  font-weight: 700;
+  border-bottom: 2px solid #fde68a;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+/* 59. HR Professional: Indigo human-centric */
+.tpl-hr_professional {
+  display: grid;
+  grid-template-columns: 34% 66%;
+}
+.tpl-hr_professional .sidebar-col {
+  background: #eef2ff;
+  border-right: 2px solid #4f46e5;
+  padding: 16mm 10mm;
+}
+.tpl-hr_professional .main-col {
+  padding: 16mm 12mm;
+}
+
+/* 60. Operations Manager: Structured slate */
+.tpl-operations_manager {
+  padding: 18mm 16mm;
+  border-top: 5px solid #334155;
+}
+.tpl-operations_manager .sec-title {
+  color: #0f172a;
+  font-weight: 700;
+  border-bottom: 1.5px solid #0ea5e9;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+/* Universal section blocks */
+.resume-section {
+  margin-bottom: 12px;
+}
+
+.item-row {
+  margin-bottom: 8px;
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 9.5pt;
+}
+
+.item-sub {
+  color: #475569;
+  font-size: 8.5pt;
+  margin-bottom: 2px;
+}
+
+.item-bullets {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 8.5pt;
+  color: #334155;
+}
+
+.item-bullets li {
+  margin-bottom: 2px;
+}
+
+.skill-tag {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 8pt;
+  margin: 0 4px 4px 0;
+  border: 1px solid #e2e8f0;
+}
+
+/* ==========================================================================
+   STANDARDIZED TEMPLATE GALLERY RESPONSIVE SYSTEM
+   4 Columns Desktop | 3 Columns Laptop | 2 Columns Tablet | 1-2 Columns Mobile
+   ========================================================================== */
+.template-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1199.98px) {
+  .template-gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .template-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .template-gallery-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* Standardized Template Card */
+.template-item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.template-item-card:hover {
+  transform: translateY(-4px);
+  border-color: #CBD5E1;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.template-thumb-container {
+  aspect-ratio: 210 / 297;
+  width: 100%;
+  background: #F1F5F9;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.template-thumb-preview {
+  width: 92%;
+  height: 92%;
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.template-badge-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.template-meta-info {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+}
+

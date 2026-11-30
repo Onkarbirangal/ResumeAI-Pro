@@ -1,0 +1,374 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Create New Resume{% endblock %}
+{% block breadcrumb_active %}Create Resume{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 1100px;">
+  <!-- 4-Step Wizard Indicator -->
+  <div class="card-linear p-3 p-md-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-start align-items-sm-center position-relative max-w-800 mx-auto gap-1">
+      <!-- Step 1 -->
+      <div class="text-center z-1 wizard-step-indicator min-w-0" id="indicatorStep1" style="flex: 1;">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold shadow-xs" style="width: 32px; height: 32px;">1</div>
+        <div class="text-xs fw-bold text-dark lh-sm">Details</div>
+      </div>
+
+      <div class="flex-grow-1 mx-1 bg-light border-top mt-3 mt-sm-0 d-none d-sm-block" style="height: 2px; max-width: 60px;"></div>
+
+      <!-- Step 2 -->
+      <div class="text-center z-1 wizard-step-indicator min-w-0" id="indicatorStep2" style="flex: 1;">
+        <div class="rounded-circle bg-light border text-muted d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold" style="width: 32px; height: 32px;">2</div>
+        <div class="text-xs fw-semibold text-muted lh-sm">Target</div>
+      </div>
+
+      <div class="flex-grow-1 mx-1 bg-light border-top mt-3 mt-sm-0 d-none d-sm-block" style="height: 2px; max-width: 60px;"></div>
+
+      <!-- Step 3 -->
+      <div class="text-center z-1 wizard-step-indicator min-w-0" id="indicatorStep3" style="flex: 1;">
+        <div class="rounded-circle bg-light border text-muted d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold" style="width: 32px; height: 32px;">3</div>
+        <div class="text-xs fw-semibold text-muted lh-sm">Template</div>
+      </div>
+
+      <div class="flex-grow-1 mx-1 bg-light border-top mt-3 mt-sm-0 d-none d-sm-block" style="height: 2px; max-width: 60px;"></div>
+
+      <!-- Step 4 -->
+      <div class="text-center z-1 wizard-step-indicator min-w-0" id="indicatorStep4" style="flex: 1;">
+        <div class="rounded-circle bg-light border text-muted d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold" style="width: 32px; height: 32px;">4</div>
+        <div class="text-xs fw-semibold text-muted lh-sm">Launch</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-linear p-4 p-md-5 bg-white">
+    <form method="post" id="createResumeForm">
+      {% csrf_token %}
+
+      <!-- STEP 1: RESUME DETAILS -->
+      <div id="stepSection1" class="wizard-section">
+        <div class="text-center mb-4">
+          <span class="badge-subtle-primary mb-2">Step 1 of 4</span>
+          <h3 class="fw-bold text-dark mb-1">Resume Identity & Title</h3>
+          <p class="text-secondary small max-w-600 mx-auto">
+            Give your document a memorable title so you can keep separate versions organized for different employers.
+          </p>
+        </div>
+
+        <div class="max-w-700 mx-auto">
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Resume Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" id="resumeTitleInput" class="form-control" placeholder="e.g., Senior Full Stack Engineer – 2026" required value="My Professional Resume">
+            <div class="form-text text-muted">This is for your library workspace and does not overwrite your candidate full name.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Document Language & Format Standard</label>
+            <select id="resumeFormatSelect" class="form-select">
+              <option value="English (A4 International)" selected>English — A4 International Print Standard (210mm × 297mm)</option>
+              <option value="English (US/UK Compatible)">English — Global ATS Linear & Multi-Column Standard</option>
+            </select>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between gap-2 pt-3 border-top">
+            <a href="{% url 'resumes:list' %}" class="btn btn-light border px-4 py-2 fw-semibold">Cancel</a>
+            <button type="button" class="btn btn-primary-gradient px-4 py-2 fw-semibold" id="toStep2Btn">
+              <span>Next: Career Target</span>
+              <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: CAREER TARGET -->
+      <div id="stepSection2" class="wizard-section d-none">
+        <div class="text-center mb-4">
+          <span class="badge-subtle-primary mb-2">Step 2 of 4</span>
+          <h3 class="fw-bold text-dark mb-1">Define Your Career Target</h3>
+          <p class="text-secondary small max-w-600 mx-auto">
+            Specify your target job role and experience level so our AI assistant can tailor keyword and summary guidance.
+          </p>
+        </div>
+
+        <div class="max-w-700 mx-auto">
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark">Target Job Role</label>
+            <input type="text" name="target_role" id="targetRoleInput" class="form-control" placeholder="e.g., Software Engineer, Product Manager, Data Analyst" value="{{ user.profile.get_target_role_display }}">
+            <div class="form-text text-muted">Appears as your headline under your name and informs ATS keyword suggestions.</div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold text-dark mb-2">Career Stage</label>
+            <div class="row g-2">
+              <div class="col-sm-6">
+                <input type="radio" class="btn-check" name="career_level" id="level_student" value="Student / Intern" checked>
+                <label class="btn btn-outline-light border text-dark w-100 text-start p-3 d-flex align-items-center gap-2" for="level_student">
+                  <i class="bi bi-mortarboard text-primary fs-5"></i>
+                  <div>
+                    <div class="fw-bold small">Student / Intern</div>
+                    <div class="text-xs text-muted">Focus on coursework & projects</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-sm-6">
+                <input type="radio" class="btn-check" name="career_level" id="level_fresher" value="Entry-Level / Fresher">
+                <label class="btn btn-outline-light border text-dark w-100 text-start p-3 d-flex align-items-center gap-2" for="level_fresher">
+                  <i class="bi bi-briefcase text-success fs-5"></i>
+                  <div>
+                    <div class="fw-bold small">Entry-Level (0–2 Yrs)</div>
+                    <div class="text-xs text-muted">Focus on skills & early impact</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-sm-6">
+                <input type="radio" class="btn-check" name="career_level" id="level_experienced" value="Experienced Professional">
+                <label class="btn btn-outline-light border text-dark w-100 text-start p-3 d-flex align-items-center gap-2" for="level_experienced">
+                  <i class="bi bi-award text-purple fs-5" style="color:#7C3AED;"></i>
+                  <div>
+                    <div class="fw-bold small">Experienced (3–7 Yrs)</div>
+                    <div class="text-xs text-muted">Quantified achievements & ROI</div>
+                  </div>
+                </label>
+              </div>
+              <div class="col-sm-6">
+                <input type="radio" class="btn-check" name="career_level" id="level_senior" value="Senior / Executive">
+                <label class="btn btn-outline-light border text-dark w-100 text-start p-3 d-flex align-items-center gap-2" for="level_senior">
+                  <i class="bi bi-trophy text-warning fs-5"></i>
+                  <div>
+                    <div class="fw-bold small">Senior / Executive</div>
+                    <div class="text-xs text-muted">Leadership & architectural vision</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between gap-2 pt-3 border-top">
+            <button type="button" class="btn btn-light border px-4 py-2 fw-semibold" id="backToStep1Btn">
+              <i class="bi bi-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-primary-gradient px-4 py-2 fw-semibold" id="toStep3Btn">
+              <span>Next: Select Template</span>
+              <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: TEMPLATE SELECTION -->
+      <div id="stepSection3" class="wizard-section d-none">
+        <div class="text-center mb-4">
+          <span class="badge-subtle-primary mb-2">Step 3 of 4</span>
+          <h3 class="fw-bold text-dark mb-1">Choose Your Resume Template</h3>
+          <p class="text-secondary small max-w-600 mx-auto">
+            Select from 60+ distinct A4 layouts. Switching templates later inside the editor never deletes any of your entered data.
+          </p>
+        </div>
+
+        <!-- Search & Category Filter Bar -->
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-md-4">
+            <div class="input-with-icon">
+              <i class="bi bi-search input-icon-left"></i>
+              <input type="text" id="stepTemplateSearch" class="form-control form-control-sm" placeholder="Filter templates by name or style...">
+            </div>
+          </div>
+          <div class="col-md-8">
+            <div class="filter-toolbar-wrapper">
+              <div class="d-flex gap-2 pb-1" style="min-width: max-content;">
+                <button type="button" class="btn btn-sm btn-primary category-filter-btn active" data-category="all">
+                  All ({{ templates.count }})
+                </button>
+                {% for cat in categories %}
+                <button type="button" class="btn btn-sm btn-light border category-filter-btn" data-category="{{ cat.slug }}">
+                  <i class="bi {{ cat.icon|default:'bi-folder' }} me-1"></i> {{ cat.name }}
+                </button>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template Selection Grid -->
+        <div class="template-select-grid mb-4" id="templateCardsGrid">
+          {% for t in templates %}
+          <div class="template-item" data-category="{{ t.category.slug }}" data-name="{{ t.name|lower }}">
+            <input type="radio" class="btn-check" name="template_code" id="tmpl_{{ t.code }}" value="{{ t.code }}" data-template-name="{{ t.name }}" {% if t.code == selected_code or forloop.first %}checked{% endif %} autocomplete="off">
+            <label class="template-select-card" for="tmpl_{{ t.code }}">
+              <div class="p-3 text-center position-relative" style="background: #F8FAFC; border-top: 4px solid {{ t.default_primary_color }}; min-height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                {% if t.is_premium %}
+                  <span class="template-badge-pro"><i class="bi bi-star-fill me-1"></i>PRO</span>
+                {% else %}
+                  <span class="template-badge-free"><i class="bi bi-check-circle me-1"></i>FREE</span>
+                {% endif %}
+
+                <div class="fw-bold text-dark small mb-1 text-truncate w-100" title="{{ t.name }}">{{ t.name }}</div>
+                <div class="text-xs text-muted mb-2">{{ t.category.name }}</div>
+
+                {% if t.ats_optimized %}
+                  <span class="badge bg-success bg-opacity-10 text-success text-xs"><i class="bi bi-shield-check me-1"></i>ATS Friendly</span>
+                {% endif %}
+              </div>
+
+              <div class="p-2 px-3 border-top bg-white d-flex justify-content-between align-items-center mt-auto">
+                <span class="text-xs text-muted">{{ t.get_layout_type_display }}</span>
+                <span class="badge bg-primary bg-opacity-10 text-primary text-xs select-indicator">
+                  <i class="bi bi-check2"></i> Select
+                </span>
+              </div>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 pt-3 border-top">
+          <button type="button" class="btn btn-light border px-4 py-2 fw-semibold" id="backToStep2Btn">
+            <i class="bi bi-arrow-left me-1"></i> Back
+          </button>
+          <button type="button" class="btn btn-primary-gradient px-4 py-2 fw-semibold" id="toStep4Btn">
+            <span>Next: Review & Launch</span>
+            <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: CONTINUE TO RESUME EDITOR -->
+      <div id="stepSection4" class="wizard-section d-none">
+        <div class="text-center mb-4">
+          <span class="badge-subtle-success mb-2">Step 4 of 4</span>
+          <h3 class="fw-bold text-dark mb-1">Ready to Build Your Resume</h3>
+          <p class="text-secondary small max-w-600 mx-auto">
+            Review your configuration below and continue into the 3-panel Resume Editor with live A4 preview, autosave, and AI writing tools.
+          </p>
+        </div>
+
+        <div class="max-w-600 mx-auto card p-4 border bg-light rounded-4 mb-4">
+          <h6 class="fw-bold text-dark mb-3"><i class="bi bi-card-checklist text-primary me-2"></i>Configuration Summary</h6>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Resume Title:</span>
+            <span class="fw-bold text-dark small" id="confirmTitle">My Professional Resume</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Target Job Role:</span>
+            <span class="fw-bold text-dark small" id="confirmRole">General Professional</span>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span class="text-muted small">Career Stage:</span>
+            <span class="fw-bold text-dark small" id="confirmLevel">Student / Intern</span>
+          </div>
+          <div class="d-flex justify-content-between py-2">
+            <span class="text-muted small">Selected Template:</span>
+            <span class="badge bg-primary px-2 py-1" id="confirmTemplate">Modern Professional</span>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 pt-3 border-top max-w-600 mx-auto">
+          <button type="button" class="btn btn-light border px-4 py-2 fw-semibold" id="backToStep3Btn">
+            <i class="bi bi-arrow-left me-1"></i> Change Template
+          </button>
+          <button type="submit" class="btn btn-primary-gradient px-4 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2">
+            <i class="bi bi-magic"></i>
+            <span>Continue to Resume Editor</span>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const sections = [1, 2, 3, 4].map(n => document.getElementById(`stepSection${n}`));
+  const indicators = [1, 2, 3, 4].map(n => document.getElementById(`indicatorStep${n}`));
+
+  const titleInput = document.getElementById('resumeTitleInput');
+  const roleInput = document.getElementById('targetRoleInput');
+
+  function setStep(activeStep) {
+    sections.forEach((sec, idx) => {
+      if (sec) sec.classList.toggle('d-none', (idx + 1) !== activeStep);
+    });
+
+    indicators.forEach((ind, idx) => {
+      if (!ind) return;
+      const stepNum = idx + 1;
+      const circle = ind.querySelector('div');
+      const label = ind.querySelector('div:last-child');
+      if (stepNum < activeStep) {
+        circle.className = 'rounded-circle bg-success text-white d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold';
+        circle.innerHTML = '<i class="bi bi-check2"></i>';
+        label.className = 'text-xs fw-semibold text-success';
+      } else if (stepNum === activeStep) {
+        circle.className = 'rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold shadow-xs';
+        circle.textContent = stepNum;
+        label.className = 'text-xs fw-bold text-dark';
+      } else {
+        circle.className = 'rounded-circle bg-light border text-muted d-flex align-items-center justify-content-center mx-auto mb-1 fw-bold';
+        circle.textContent = stepNum;
+        label.className = 'text-xs fw-semibold text-muted';
+      }
+    });
+
+    if (activeStep === 4) {
+      document.getElementById('confirmTitle').textContent = titleInput.value.trim() || 'My Professional Resume';
+      document.getElementById('confirmRole').textContent = roleInput.value.trim() || 'General Professional';
+      const checkedLevel = document.querySelector('input[name="career_level"]:checked');
+      if (checkedLevel) document.getElementById('confirmLevel').textContent = checkedLevel.value;
+      const checkedTemplate = document.querySelector('input[name="template_code"]:checked');
+      if (checkedTemplate) {
+        document.getElementById('confirmTemplate').textContent = checkedTemplate.getAttribute('data-template-name') || checkedTemplate.value;
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('toStep2Btn').addEventListener('click', () => {
+    if (!titleInput.value.trim()) {
+      titleInput.focus();
+      titleInput.classList.add('is-invalid');
+      return;
+    }
+    titleInput.classList.remove('is-invalid');
+    setStep(2);
+  });
+  document.getElementById('backToStep1Btn').addEventListener('click', () => setStep(1));
+  document.getElementById('toStep3Btn').addEventListener('click', () => setStep(3));
+  document.getElementById('backToStep2Btn').addEventListener('click', () => setStep(2));
+  document.getElementById('toStep4Btn').addEventListener('click', () => setStep(4));
+  document.getElementById('backToStep3Btn').addEventListener('click', () => setStep(3));
+
+  // Category & Search Filtering in Step 3
+  const filterBtns = document.querySelectorAll('.category-filter-btn');
+  const templateItems = document.querySelectorAll('.template-item');
+  const tplSearch = document.getElementById('stepTemplateSearch');
+  let activeCategory = 'all';
+
+  function applyTemplateFilters() {
+    const term = (tplSearch?.value || '').toLowerCase().trim();
+    templateItems.forEach(item => {
+      const matchesCat = activeCategory === 'all' || item.getAttribute('data-category') === activeCategory;
+      const matchesName = !term || (item.getAttribute('data-name') || '').includes(term);
+      item.style.display = (matchesCat && matchesName) ? '' : 'none';
+    });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      filterBtns.forEach(b => {
+        b.classList.remove('btn-primary', 'active');
+        b.classList.add('btn-light');
+      });
+      this.classList.remove('btn-light');
+      this.classList.add('btn-primary', 'active');
+      activeCategory = this.getAttribute('data-category');
+      applyTemplateFilters();
+    });
+  });
+
+  if (tplSearch) {
+    tplSearch.addEventListener('input', applyTemplateFilters);
+  }
+});
+</script>
+{% endblock %}

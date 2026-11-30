@@ -1,0 +1,503 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Ultra-Pro Admin Dashboard – ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Administrative Overview & Analytics</h3>
+    <p class="text-muted small mb-0">Real-time enterprise metrics, role governance, revenue, and smart engine telemetry.</p>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <!-- Date Filters as Required -->
+    <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Date range filter">
+      <a href="?range=today" class="btn {% if date_range == 'today' %}btn-primary{% else %}btn-light border{% endif %}">Today</a>
+      <a href="?range=yesterday" class="btn {% if date_range == 'yesterday' %}btn-primary{% else %}btn-light border{% endif %}">Yesterday</a>
+      <a href="?range=7d" class="btn {% if date_range == '7d' %}btn-primary{% else %}btn-light border{% endif %}">7 Days</a>
+      <a href="?range=30d" class="btn {% if date_range == '30d' %}btn-primary{% else %}btn-light border{% endif %}">30 Days</a>
+      <a href="?range=90d" class="btn {% if date_range == '90d' %}btn-primary{% else %}btn-light border{% endif %}">90 Days</a>
+      <a href="?range=year" class="btn {% if date_range == 'year' %}btn-primary{% else %}btn-light border{% endif %}">This Year</a>
+      <a href="?range=all" class="btn {% if date_range == 'all' %}btn-primary{% else %}btn-light border{% endif %}">All Time</a>
+    </div>
+    <a href="{% url 'admin_portal:reports' %}?export=users_csv" class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm">
+      <i class="bi bi-download me-1"></i> Export Users CSV
+    </a>
+    <a href="{% url 'admin_portal:system_health' %}" class="badge bg-success bg-opacity-10 text-success p-2 px-3 fw-bold text-decoration-none">
+      <i class="bi bi-circle-fill me-1 text-xs"></i> System Operational
+    </a>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 12 TOP STATISTICS CARDS (REAL DATABASE DATA WITH TRENDS & NAVIGATION)     -->
+<!-- ========================================================================= -->
+<div class="row g-3 mb-4">
+  <!-- 1. Total Users -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:users' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-people-fill text-primary me-1"></i> TOTAL USERS</span>
+          <span class="badge bg-primary bg-opacity-10 text-primary">+{{ new_users_today }} Today</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ total_users }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span><i class="bi bi-arrow-up-right text-success"></i> Registered accounts</span>
+          <span class="text-primary fw-semibold">View All &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 2. Active Users -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:users' %}?status=active" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-check-circle-fill text-success me-1"></i> ACTIVE USERS</span>
+          <span class="badge bg-success bg-opacity-10 text-success">Verified</span>
+        </div>
+        <div class="admin-metric-value text-success">{{ active_users }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Non-suspended members</span>
+          <span class="text-success fw-semibold">Inspect &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 3. New Users (In Window) -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:users' %}?sort=-date_joined" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-person-plus-fill text-info me-1"></i> NEW USERS</span>
+          <span class="badge bg-info bg-opacity-10 text-info">{{ date_range|upper }}</span>
+        </div>
+        <div class="admin-metric-value text-dark">+{{ new_users }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Acquisition velocity</span>
+          <span class="text-info fw-semibold">Growth &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 4. Suspended Users -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:users' %}?status=suspended" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-slash-circle-fill text-danger me-1"></i> SUSPENDED USERS</span>
+          <span class="badge bg-danger bg-opacity-10 text-danger">Restricted</span>
+        </div>
+        <div class="admin-metric-value text-danger">{{ suspended_users }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Blocked access</span>
+          <span class="text-danger fw-semibold">Manage &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 5. Total Resumes -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:resumes' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-file-earmark-text-fill text-primary me-1"></i> TOTAL RESUMES</span>
+          <span class="badge bg-primary bg-opacity-10 text-primary">+{{ resumes_today }} Today</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ total_resumes }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Created in platform</span>
+          <span class="text-primary fw-semibold">Explore &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 6. Completed Resumes -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:resumes' %}?status=completed" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-patch-check-fill text-success me-1"></i> COMPLETED RESUMES</span>
+          <span class="badge bg-success bg-opacity-10 text-success">Finished</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ completed_resumes }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Ready for applications</span>
+          <span class="text-success fw-semibold">Review &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 7. Draft Resumes -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:resumes' %}?status=draft" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-pencil-square text-warning me-1"></i> DRAFT RESUMES</span>
+          <span class="badge bg-warning bg-opacity-10 text-warning">In Progress</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ draft_resumes }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Active builder sessions</span>
+          <span class="text-warning fw-semibold">Details &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 8. Total Downloads -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:reports' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-download text-info me-1"></i> TOTAL DOWNLOADS</span>
+          <span class="badge bg-info bg-opacity-10 text-info">PDF/DOCX</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ total_downloads }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Documents exported</span>
+          <span class="text-info fw-semibold">Exports &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 9. Total Templates -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:templates' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-palette2 text-primary me-1"></i> TOTAL TEMPLATES</span>
+          <span class="badge bg-success bg-opacity-10 text-success">{{ active_templates }} Active</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ total_templates }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Gallery design engine</span>
+          <span class="text-primary fw-semibold">Gallery &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 10. Active Subscriptions -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:subscriptions' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-credit-card-2-front-fill text-success me-1"></i> ACTIVE SUBSCRIPTIONS</span>
+          <span class="badge bg-success bg-opacity-10 text-success">{{ pro_users }} Pro</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ active_subscriptions }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>{{ free_users }} Free accounts</span>
+          <span class="text-success fw-semibold">Subscribers &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 11. Total Revenue -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:payments' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-cash-stack text-success me-1"></i> TOTAL REVENUE</span>
+          <span class="badge bg-success bg-opacity-10 text-success">Verified</span>
+        </div>
+        <div class="admin-metric-value text-success">${{ total_revenue }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span>Period: ${{ scoped_revenue }}</span>
+          <span class="text-success fw-semibold">Transactions &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 12. AI Requests -->
+  <div class="col-xl-3 col-md-6">
+    <a href="{% url 'admin_portal:ai_usage' %}" class="text-decoration-none">
+      <div class="admin-metric-card h-100 shadow-sm border-0 transition-hover">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="admin-metric-label text-truncate"><i class="bi bi-robot text-purple me-1" style="color:#7C3AED;"></i> AI REQUESTS</span>
+          <span class="badge bg-purple bg-opacity-10" style="color:#7C3AED; background:rgba(124,58,237,0.1);">Telemetry</span>
+        </div>
+        <div class="admin-metric-value text-dark">{{ total_ai_requests }}</div>
+        <div class="text-xs text-muted mt-2 d-flex justify-content-between">
+          <span class="text-success">{{ successful_ai }} OK</span> | <span class="text-danger">{{ failed_ai }} Fail</span>
+          <span class="fw-semibold" style="color:#7C3AED;">Logs &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 2. ADVANCED TIME-SERIES CHARTS (Chart.js)                                 -->
+<!-- ========================================================================= -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 bg-white h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-dark mb-0">
+          <i class="bi bi-graph-up text-primary me-2"></i>Platform Growth & Smart Activity
+        </h6>
+        <span class="badge bg-light text-muted border">Filtered: {{ date_range|upper }}</span>
+      </div>
+      <div class="chart-container" style="position: relative; height:320px;">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 bg-white h-100">
+      <h6 class="fw-bold text-dark mb-3">
+        <i class="bi bi-pie-chart text-primary me-2"></i>Free vs Pro Subscribers
+      </h6>
+      <div class="chart-container" style="position: relative; height:240px;">
+        <canvas id="subDistributionChart"></canvas>
+      </div>
+      <div class="mt-3 p-2 bg-light rounded text-center small">
+        <span class="text-muted">Pro Conversion Rate:</span>
+        <strong class="text-dark ms-1">
+          {% if total_users > 0 %}
+            {{ pro_users|default:0 }} / {{ total_users }}
+          {% else %}
+            0%
+          {% endif %}
+        </strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Template Category Breakdown -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 bg-white h-100">
+      <h6 class="fw-bold text-dark mb-3">
+        <i class="bi bi-tags-fill text-primary me-2"></i>Template Category Distribution
+      </h6>
+      <div class="chart-container" style="position: relative; height:260px;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue Trend Chart -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 bg-white h-100">
+      <h6 class="fw-bold text-dark mb-3">
+        <i class="bi bi-currency-dollar text-success me-2"></i>Revenue Inflow Velocity
+      </h6>
+      <div class="chart-container" style="position: relative; height:260px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- 3. RECENT ACTIVITY, SUPPORT TICKETS & POPULAR TEMPLATES                   -->
+<!-- ========================================================================= -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold text-dark mb-0">
+          <i class="bi bi-shield-check text-success me-2"></i>Recent Administrative Activity Logs
+        </h6>
+        <a href="{% url 'admin_portal:audit_logs' %}" class="small text-primary text-decoration-none fw-semibold">View All Logs &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Admin Actor</th>
+              <th>Action</th>
+              <th>Entity</th>
+              <th>IP Address</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for act in recent_activities %}
+            <tr>
+              <td class="fw-bold">{{ act.user.username|default:'System' }}</td>
+              <td><span class="badge bg-light text-dark border">{{ act.action }}</span></td>
+              <td>{{ act.entity_type }} {{ act.entity_id }}</td>
+              <td class="text-muted">{{ act.ip_address|default:'127.0.0.1' }}</td>
+              <td class="text-muted">{{ act.created_at|date:"M d, H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-3">No administrative logs recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <h6 class="fw-bold text-dark mb-3">
+        <i class="bi bi-trophy-fill text-warning me-2"></i>Most Used Resume Templates
+      </h6>
+      <div class="d-flex flex-column gap-2">
+        {% for pt in popular_templates %}
+        <div class="p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center">
+          <div>
+            <div class="small fw-bold text-dark">{{ pt.name }}</div>
+            <div class="text-xs text-muted">{{ pt.category.name }}</div>
+          </div>
+          {% if pt.is_premium %}
+            <span class="badge bg-warning text-dark text-xs">PRO</span>
+          {% else %}
+            <span class="badge bg-success bg-opacity-10 text-success text-xs">FREE</span>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="text-muted small text-center py-3">No template usage logged yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const chartLabels = {{ chart_labels_json|safe }};
+  const chartResumes = {{ chart_resumes_json|safe }};
+  const chartUsers = {{ chart_users_json|safe }};
+  const chartAi = {{ chart_ai_json|safe }};
+  const chartRevenue = {{ chart_revenue_json|safe }};
+  const catLabels = {{ cat_labels_json|safe }};
+  const catData = {{ cat_data_json|safe }};
+
+  // 1. Growth & AI Activity Chart
+  const growthCtx = document.getElementById('growthChart');
+  if (growthCtx) {
+    new Chart(growthCtx.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {
+            label: 'Resumes Created',
+            data: chartResumes,
+            borderColor: '#4F46E5',
+            backgroundColor: 'rgba(79, 70, 229, 0.08)',
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: 'User Registrations',
+            data: chartUsers,
+            borderColor: '#10B981',
+            backgroundColor: 'rgba(16, 185, 129, 0.05)',
+            tension: 0.35,
+            fill: true
+          },
+          {
+            label: 'AI Requests',
+            data: chartAi,
+            borderColor: '#7C3AED',
+            backgroundColor: 'rgba(124, 58, 237, 0.05)',
+            tension: 0.35,
+            fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        },
+        plugins: { legend: { position: 'top' } }
+      }
+    });
+  }
+
+  // 2. Subscription Doughnut Chart
+  const subCtx = document.getElementById('subDistributionChart');
+  if (subCtx) {
+    new Chart(subCtx.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Free Tier Accounts', 'Pro / Enterprise'],
+        datasets: [{
+          data: [{{ free_users|default:0 }}, {{ pro_users|default:0 }}],
+          backgroundColor: ['#E2E8F0', '#4F46E5']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+  }
+
+  // 3. Category Distribution Chart
+  const catCtx = document.getElementById('categoryChart');
+  if (catCtx) {
+    new Chart(catCtx.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: catLabels,
+        datasets: [{
+          label: 'Templates',
+          data: catData,
+          backgroundColor: '#4F46E5',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true, ticks: { precision: 0 } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  // 4. Revenue Trend Chart
+  const revCtx = document.getElementById('revenueChart');
+  if (revCtx) {
+    new Chart(revCtx.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: 'Revenue ($)',
+          data: chartRevenue,
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.35,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: { beginAtZero: true }
+        },
+        plugins: { legend: { position: 'top' } }
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

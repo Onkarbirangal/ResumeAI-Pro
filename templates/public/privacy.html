@@ -1,0 +1,21 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Privacy Policy – ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-w-800 mx-auto">
+    <h1 class="fw-bold text-dark mb-4">{{ page.title|default:'Privacy Policy' }}</h1>
+    <div class="text-secondary lh-lg">
+      {% if page.content %}
+        {{ page.content|safe }}
+      {% else %}
+        <h4>1. Commitment to Privacy</h4>
+        <p>ResumeAI Pro takes your data privacy seriously. All resume information, personal contact details, and career history entered into our platform remain strictly your confidential property.</p>
+        <h4>2. Data Security & Encryption</h4>
+        <p>We employ modern industry standards including TLS in transit, database row-level authorization, and non-retention AI protocols. We do not sell your personal information or resume contents to third parties.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

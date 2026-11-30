@@ -1,0 +1,50 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Secure Checkout{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 600px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+    <div class="text-center mb-4">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        <i class="bi bi-shield-lock me-1"></i> 256-Bit SSL Checkout
+      </span>
+      <h3 class="fw-bold text-dark">Confirm Subscription</h3>
+      <p class="text-muted small">Upgrading to <strong>{{ plan.name }}</strong></p>
+    </div>
+
+    <div class="p-3 bg-light rounded-3 border mb-4">
+      <div class="d-flex justify-content-between mb-2">
+        <span>Plan Selection</span>
+        <strong>{{ plan.name }}</strong>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <span>Billing Cycle</span>
+        <span>Monthly</span>
+      </div>
+      <div class="d-flex justify-content-between border-top pt-2 fs-5 fw-bold text-dark">
+        <span>Total Due:</span>
+        <span class="text-primary">${{ plan.price_monthly }} USD</span>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-4">
+        <label class="form-label small fw-semibold">Payment Method</label>
+        <div class="p-3 border rounded-3 bg-light d-flex align-items-center gap-2">
+          <i class="bi bi-credit-card-2-front text-primary fs-4"></i>
+          <div>
+            <div class="fw-bold small text-dark">Credit / Debit Card or UPI (Test Gateway)</div>
+            <div class="text-xs text-muted">Safe sandbox verification</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary-gradient w-100 py-3 fw-bold fs-6">
+        <i class="bi bi-lock me-1"></i> Pay ${{ plan.price_monthly }} & Upgrade Now
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

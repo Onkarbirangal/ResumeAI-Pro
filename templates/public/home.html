@@ -1,0 +1,437 @@
+{% extends 'base_public.html' %}
+
+{% block title %}ResumeAI Pro – {{ setting.hero_headline|default:'Create Your Perfect Resume with AI' }}{% endblock %}
+
+{% block content %}
+<!-- 1. HERO SECTION -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <i class="bi bi-stars"></i> Next-Gen AI Career SaaS Platform
+        </div>
+        <h1 class="hero-headline">
+          {{ setting.hero_headline|default:"Create Your Professional Resume with the Power of AI" }}
+        </h1>
+        <p class="hero-subtitle">
+          {{ setting.hero_subtitle|default:"Build beautiful, ATS-friendly resumes, improve your content with AI and prepare for your dream career." }}
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% if user.is_authenticated %}{% url 'resumes:create' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-primary-gradient btn-lg px-4 fw-bold">
+            <i class="bi bi-file-earmark-plus me-1"></i> Create My Resume
+          </a>
+          <a href="{% url 'templates_manager:gallery' %}" class="btn btn-outline-primary-custom btn-lg px-4 fw-bold">
+            <i class="bi bi-collection me-1"></i> Explore 60+ Templates
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 gap-sm-4 text-muted small pt-2">
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> 100% Free to Start
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> 60+ Certified Templates
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <i class="bi bi-check-circle-fill text-success"></i> ATS Optimized
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-mockup-card">
+          <!-- Floating Badge Top Left -->
+          <div class="floating-stat-badge badge-top-left">
+            <div class="bg-success text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:36px; height:36px;">
+              <i class="bi bi-shield-check fs-5"></i>
+            </div>
+            <div>
+              <div class="fw-bold small text-dark">ATS Score: 98/100</div>
+              <div class="text-xs text-muted">Applicant Tracking Pass</div>
+            </div>
+          </div>
+
+          <!-- Hero Resume Preview Visual Mockup -->
+          <div class="bg-light rounded-3 p-4 border" style="min-height: 420px; font-size: 0.85rem;">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+              <div>
+                <h4 class="fw-bold text-dark mb-0">ALEXANDER STONE</h4>
+                <div class="text-primary fw-semibold small">Senior Full Stack Software Engineer</div>
+              </div>
+              <div class="text-end text-muted text-xs">
+                <div>sanfrancisco, ca</div>
+                <div>alex.stone@example.com</div>
+                <div>github.com/alexstone</div>
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="mb-3">
+              <div class="fw-bold text-dark text-xs text-uppercase letter-spacing-1 border-bottom pb-1 mb-1 text-primary">
+                Professional Summary
+              </div>
+              <p class="text-secondary text-xs mb-0">
+                High-impact Full Stack Engineer with 6+ years specializing in Python/Django, modern JavaScript, and distributed cloud microservices. Architected systems serving 2M+ users with 99.99% uptime.
+              </p>
+            </div>
+
+            <!-- Experience -->
+            <div class="mb-3">
+              <div class="fw-bold text-dark text-xs text-uppercase letter-spacing-1 border-bottom pb-1 mb-1 text-primary">
+                Work Experience
+              </div>
+              <div class="d-flex justify-content-between small fw-bold">
+                <span>Lead Platform Engineer – Stripe Inc.</span>
+                <span class="text-muted text-xs">2023 – Present</span>
+              </div>
+              <ul class="text-secondary text-xs ps-3 mb-1">
+                <li>Engineered high-throughput payment transaction pipelines handling $40M daily volume.</li>
+                <li>Reduced API latency by 42% through query caching and Redis cluster optimization.</li>
+              </ul>
+            </div>
+
+            <!-- Skills Grid -->
+            <div>
+              <div class="fw-bold text-dark text-xs text-uppercase letter-spacing-1 border-bottom pb-1 mb-1 text-primary">
+                Core Competencies & Tech Stack
+              </div>
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                <span class="badge bg-white text-dark border">Python 3.12</span>
+                <span class="badge bg-white text-dark border">Django 5.2</span>
+                <span class="badge bg-white text-dark border">PostgreSQL</span>
+                <span class="badge bg-white text-dark border">Docker & K8s</span>
+                <span class="badge bg-white text-dark border">RESTful APIs</span>
+                <span class="badge bg-white text-dark border">Microservices</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Badge Bottom Right -->
+          <div class="floating-stat-badge badge-bottom-right">
+            <div class="bg-primary text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:36px; height:36px;">
+              <i class="bi bi-robot fs-5"></i>
+            </div>
+            <div>
+              <div class="fw-bold small text-dark">AI Bullet Enhancer</div>
+              <div class="text-xs text-success"><i class="bi bi-arrow-up"></i> +45% Recruiter Response</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. FEATURES GRID -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        Next-Generation Architecture
+      </span>
+      <h2 class="section-title">Everything You Need to Land Dream Interviews</h2>
+      <p class="section-subtitle">
+        Engineered for job seekers from freshers to executive leaders. Stop struggling with formatting and let our AI do the heavy lifting.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-collection-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark">60+ Distinct Templates</h5>
+          <p class="text-muted small">
+            Choose from 60 truly unique designs across Professional, ATS, Tech, Student, Executive, and Creative categories. No generic copies.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-success bg-opacity-10 text-success">
+            <i class="bi bi-cpu-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark">ATS Scanner & Auditor</h5>
+          <p class="text-muted small">
+            Deep-audit your resume against enterprise applicant tracking systems. Detect missing keywords, formatting errors, and structure flaws.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-robot"></i>
+          </div>
+          <h5 class="fw-bold text-dark">AI Writing Assistant</h5>
+          <p class="text-muted small">
+            One-click bullet improvements, professional summaries, grammar fixes, and impactful action verbs powered by Google Gemini & OpenAI.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-info bg-opacity-10 text-info">
+            <i class="bi bi-crosshair"></i>
+          </div>
+          <h5 class="fw-bold text-dark">Job Description Matcher</h5>
+          <p class="text-muted small">
+            Paste any job description and let AI extract core requirements, calculate match percentage, and suggest customized additions.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-file-earmark-pdf-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark">Pixel-Perfect PDF & DOCX</h5>
+          <p class="text-muted small">
+            Export production-ready A4 PDFs with ReportLab and fully editable Microsoft Word (.docx) documents with clean typography and no overflow.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="feature-card">
+          <div class="feature-icon-wrapper bg-purple bg-opacity-10 text-purple" style="color: #7C3AED; background: rgba(124, 58, 237, 0.1);">
+            <i class="bi bi-envelope-paper-heart-fill"></i>
+          </div>
+          <h5 class="fw-bold text-dark">AI Cover Letter Generator</h5>
+          <p class="text-muted small">
+            Generate customized, persuasive cover letters matching your resume and specific company job posts in seconds.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. HOW IT WORKS -->
+<section class="py-5 bg-light">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        Simple 3-Step Process
+      </span>
+      <h2 class="section-title">From Blank Page to Job Interview in Minutes</h2>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4 bg-white rounded-4 border h-100 shadow-xs">
+          <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-weight: 800; font-size: 1.25rem;">
+            1
+          </div>
+          <h5 class="fw-bold text-dark">Select a Template</h5>
+          <p class="text-muted small mb-0">Browse our library of 60+ industry-crafted templates and pick the one that matches your career level.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 bg-white rounded-4 border h-100 shadow-xs">
+          <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-weight: 800; font-size: 1.25rem;">
+            2
+          </div>
+          <h5 class="fw-bold text-dark">Add Details with AI</h5>
+          <p class="text-muted small mb-0">Fill in your experience or let our AI writing assistant generate bullet points, summaries, and skills with action verbs.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-4 bg-white rounded-4 border h-100 shadow-xs">
+          <div class="rounded-circle bg-primary text-white mx-auto d-flex align-items-center justify-content-center mb-3" style="width: 56px; height: 56px; font-weight: 800; font-size: 1.25rem;">
+            3
+          </div>
+          <h5 class="fw-bold text-dark">Check ATS & Download</h5>
+          <p class="text-muted small mb-0">Run our ATS analyzer to verify 90%+ parse score, then download high-resolution PDF or editable Word format instantly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. POPULAR TEMPLATES PREVIEW -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5">
+      <div>
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+          Curated Design Gallery
+        </span>
+        <h2 class="section-title mb-0">Popular Resume Templates</h2>
+      </div>
+      <a href="{% url 'templates_manager:gallery' %}" class="btn btn-outline-primary-custom mt-3 mt-md-0 fw-bold">
+        View All 60+ Templates <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for t in featured_templates|slice:":6" %}
+      <div class="col-lg-4 col-md-6">
+        <div class="template-card">
+          <div class="template-card-preview">
+            {% if t.is_premium %}
+              <span class="template-badge-pro"><i class="bi bi-star-fill me-1"></i>PRO</span>
+            {% else %}
+              <span class="template-badge-free"><i class="bi bi-check-circle me-1"></i>FREE</span>
+            {% endif %}
+
+            <div class="template-preview-canvas" style="border-top: 4px solid {{ t.default_primary_color }};">
+              <div class="d-flex align-items-center gap-2 mb-2 pb-1 border-bottom">
+                <div class="rounded-circle" style="width: 14px; height: 14px; background: {{ t.default_primary_color }};"></div>
+                <div style="height: 6px; width: 60%; background: #0F172A; border-radius: 3px;"></div>
+              </div>
+              <div class="mb-2">
+                <div style="height: 4px; width: 40%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+                <div style="height: 3px; width: 90%; background: #E2E8F0; border-radius: 2px; margin-bottom: 2px;"></div>
+                <div style="height: 3px; width: 80%; background: #E2E8F0; border-radius: 2px;"></div>
+              </div>
+              <div class="mt-auto pt-1 border-top d-flex justify-content-between align-items-center text-muted" style="font-size: 10px;">
+                <span class="text-truncate">{{ t.category.name }}</span>
+                <span class="text-primary fw-bold">{{ t.get_layout_type_display }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="template-card-body">
+            <div class="template-card-title">{{ t.name }}</div>
+            <div class="template-card-category">
+              <i class="bi {{ t.category.icon|default:'bi-folder' }} text-primary"></i>
+              <span>{{ t.category.name }}</span>
+            </div>
+            <p class="template-card-description">{{ t.description|default:"Professional resume design optimized for Applicant Tracking Systems and corporate hiring." }}</p>
+
+            <div class="template-card-meta">
+              <span><i class="bi bi-layout-text-window me-1"></i>{{ t.get_layout_type_display }}</span>
+              {% if t.ats_optimized %}
+                <span class="text-success fw-semibold"><i class="bi bi-shield-check me-1"></i>ATS Pass</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="template-card-footer">
+            <a href="{% url 'templates_manager:detail' code=t.code %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+              <i class="bi bi-eye me-1"></i> Details
+            </a>
+            <a href="{% url 'resumes:create' %}?template={{ t.code }}" class="btn btn-primary-gradient btn-sm fw-bold">
+              <i class="bi bi-magic me-1"></i> Use Template
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 5. PRICING SECTION -->
+<section class="py-5 bg-light" id="pricing">
+  <div class="container py-4">
+    <div class="text-center max-w-700 mx-auto mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        Transparent Pricing
+      </span>
+      <h2 class="section-title">Simple Plans for Every Career Stage</h2>
+      <p class="section-subtitle">Start 100% free with no credit card required. Upgrade only when you need pro tools.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center align-items-stretch">
+      {% for plan in plans %}
+      <div class="col-lg-4 col-md-6">
+        <div class="pricing-card h-100 d-flex flex-column {% if plan.plan_type == 'pro' %}popular{% endif %}">
+          {% if plan.plan_type == 'pro' %}
+            <div class="pricing-popular-pill">Most Popular</div>
+          {% endif %}
+
+          <div class="mb-4">
+            <h4 class="fw-bold text-dark mb-1">{{ plan.name }}</h4>
+            <p class="text-muted small">{{ plan.description }}</p>
+            <div class="d-flex align-items-baseline gap-1 mt-3">
+              <span class="display-5 fw-bold text-dark">${{ plan.price_monthly }}</span>
+              <span class="text-muted">/ month</span>
+            </div>
+            {% if plan.price_yearly > 0 %}
+              <div class="text-success text-xs fw-semibold mt-1">or ${{ plan.price_yearly }}/year (save 35%)</div>
+            {% endif %}
+          </div>
+
+          <hr class="my-2 border-secondary border-opacity-25">
+
+          <ul class="list-unstyled my-4 small flex-grow-1">
+            {% for feat in plan.features_list %}
+              <li class="mb-2 d-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill text-success"></i>
+                <span class="text-dark">{{ feat }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="mt-auto">
+            {% if user.is_authenticated %}
+              {% if user.subscription.plan == plan %}
+                <button class="btn btn-outline-secondary w-100 py-2 fw-semibold" disabled>Current Active Plan</button>
+              {% else %}
+                <a href="{% url 'payments:checkout' plan_id=plan.id %}" class="btn {% if plan.plan_type == 'pro' %}btn-primary-gradient{% else %}btn-outline-primary-custom{% endif %} w-100 py-2 fw-bold">
+                  {% if plan.price_monthly == 0 %}Get Started Free{% else %}Upgrade to {{ plan.name }}{% endif %}
+                </a>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'accounts:register' %}" class="btn {% if plan.plan_type == 'pro' %}btn-primary-gradient{% else %}btn-outline-primary-custom{% endif %} w-100 py-2 fw-bold">
+                {% if plan.price_monthly == 0 %}Start Free Today{% else %}Get {{ plan.name }}{% endif %}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 6. FAQS SECTION -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container py-4 max-w-800">
+    <div class="text-center mb-5">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        Got Questions?
+      </span>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="accordion shadow-sm rounded-4 overflow-hidden border" id="faqAccordion">
+      {% for faq in faqs %}
+      <div class="accordion-item border-0 border-bottom">
+        <h2 class="accordion-header" id="heading{{ faq.id }}">
+          <button class="accordion-button fw-bold text-dark {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}">
+            {{ faq.question }}
+          </button>
+        </h2>
+        <div id="collapse{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+          <div class="accordion-body text-secondary small lh-lg">
+            {{ faq.answer }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 7. FINAL CALL TO ACTION -->
+<section class="py-5" style="background: linear-gradient(135deg, #1E1B4B 0%, #312E81 50%, #4F46E5 100%);">
+  <div class="container py-4 text-center text-white">
+    <h2 class="display-6 fw-bold mb-3">Ready to Build Your Career Future?</h2>
+    <p class="text-light text-opacity-75 max-w-600 mx-auto mb-4 lead">
+      Join thousands of developers, students, managers, and career switchers getting hired with ResumeAI Pro.
+    </p>
+    <a href="{% if user.is_authenticated %}{% url 'resumes:create' %}{% else %}{% url 'accounts:register' %}{% endif %}" class="btn btn-light btn-lg px-5 py-3 fw-bold text-primary shadow">
+      Create Your Resume Now <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+</section>
+{% endblock %}

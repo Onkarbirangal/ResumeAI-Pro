@@ -1,0 +1,358 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}{% if filter_mode == 'versions' %}Resume Versions{% elif filter_mode == 'archived' %}Archived Resumes{% else %}My Resumes{% endif %}{% endblock %}
+{% block breadcrumb_active %}{% if filter_mode == 'versions' %}Resume Versions{% elif filter_mode == 'archived' %}Archived{% else %}My Resumes{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">
+      {% if filter_mode == 'versions' %}Resume Version Snapshots{% elif filter_mode == 'archived' %}Archived Resumes{% else %}My Resumes{% endif %}
+    </h3>
+    <p class="text-muted small mb-0">
+      {% if filter_mode == 'versions' %}Track version history snapshots and milestones saved across your resume edits.
+      {% elif filter_mode == 'archived' %}Restore previously archived resumes or remove them permanently.
+      {% else %}Create, customize, duplicate, and download your personalized resumes for targeted applications.{% endif %}
+    </p>
+  </div>
+  <a href="{% url 'resumes:create' %}" class="btn btn-primary-gradient fw-bold px-3 py-2 shadow-sm">
+    <i class="bi bi-plus-lg me-1"></i> Create New Resume
+  </a>
+</div>
+
+<!-- View Switcher Pills -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'resumes:list' %}" class="btn btn-sm {% if not filter_mode %}btn-primary fw-semibold{% else %}btn-light border text-secondary{% endif %}">
+    <i class="bi bi-file-earmark-text me-1"></i> Active Resumes
+  </a>
+  <a href="{% url 'resumes:list' %}?filter=versions" class="btn btn-sm {% if filter_mode == 'versions' %}btn-primary fw-semibold{% else %}btn-light border text-secondary{% endif %}">
+    <i class="bi bi-clock-history me-1"></i> Version History ({{ versions.count }})
+  </a>
+  <a href="{% url 'resumes:list' %}?filter=archived" class="btn btn-sm {% if filter_mode == 'archived' %}btn-primary fw-semibold{% else %}btn-light border text-secondary{% endif %}">
+    <i class="bi bi-archive me-1"></i> Archived ({{ archived_count }})
+  </a>
+</div>
+
+{% if filter_mode == 'versions' %}
+  <!-- VERSION HISTORY VIEW -->
+  {% if versions %}
+    <div class="card-linear bg-white mb-4">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>Snapshot Title</th>
+              <th>Parent Resume</th>
+              <th>Version</th>
+              <th>Completion</th>
+              <th>Captured On</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ver in versions %}
+            <tr>
+              <td class="fw-bold text-dark">{{ ver.title }}</td>
+              <td class="text-secondary">{{ ver.resume.title }}</td>
+              <td><span class="badge bg-primary bg-opacity-10 text-primary">v{{ ver.version_number }}</span></td>
+              <td><span class="badge bg-light text-dark border">{{ ver.snapshot_data.completion_percentage|default:ver.resume.completion_percentage }}%</span></td>
+              <td class="text-muted">{{ ver.created_at|date:"M d, Y H:i" }}</td>
+              <td class="text-end">
+                <a href="{% url 'resumes:edit' resume_id=ver.resume.id %}" class="btn btn-sm btn-outline-primary py-1 px-2">
+                  <i class="bi bi-pencil-square me-1"></i> Open Editor
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state mb-4">
+      <div class="empty-state-icon"><i class="bi bi-clock-history"></i></div>
+      <div class="empty-state-title">No Saved Version Snapshots Yet</div>
+      <div class="empty-state-text">
+        Save milestones from inside the Resume Editor toolbar ("Save Version Snapshot") to track changes for specific job applications.
+      </div>
+      <a href="{% url 'resumes:list' %}" class="btn btn-primary-gradient px-4 py-2 fw-bold">
+        View Active Resumes
+      </a>
+    </div>
+  {% endif %}
+{% else %}
+
+<!-- Filters, Search and View Mode Toolbar -->
+<div class="card-linear p-3 bg-white mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-lg-5 col-md-4">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by resume title or role..." value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-3 col-6">
+      <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed (80%+)</option>
+        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>In Progress / Drafts</option>
+      </select>
+    </div>
+    <div class="col-lg-3 col-md-3 col-6">
+      <select name="sort" class="form-select" onchange="this.form.submit()">
+        <option value="-updated_at" {% if sort_by == '-updated_at' %}selected{% endif %}>Recently Updated</option>
+        <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Title (A-Z)</option>
+        <option value="-completion_percentage" {% if sort_by == '-completion_percentage' %}selected{% endif %}>Highest Strength</option>
+      </select>
+    </div>
+    <div class="col-lg-1 col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-light border flex-grow-1" title="Apply filter"><i class="bi bi-filter"></i></button>
+      <button type="button" class="btn btn-light border" id="toggleViewBtn" title="Toggle Grid/List View">
+        <i class="bi bi-grid-fill" id="viewToggleIcon"></i>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Resume Cards Container (Supports Grid & List Modes) -->
+{% if resumes %}
+  <!-- GRID VIEW -->
+  <div id="resumesGridView" class="row g-4">
+    {% for resume in resumes %}
+    <div class="col-lg-4 col-md-6">
+      <div class="user-resume-card h-100 shadow-xs">
+        <!-- Visual Thumbnail Header -->
+        <div class="resume-preview-area p-3 flex-column justify-content-between" style="border-top: 4px solid {{ resume.primary_color|default:'#4F46E5' }};">
+          <div class="d-flex justify-content-between w-100 align-items-center">
+            <span class="badge bg-white text-dark shadow-xs border text-xs">
+              {{ resume.template.name|default:'Modern Professional' }}
+            </span>
+            {% if resume.is_completed %}
+              <span class="badge bg-success text-xs"><i class="bi bi-check2"></i> Complete</span>
+            {% else %}
+              <span class="badge bg-warning text-dark text-xs"><i class="bi bi-pencil"></i> In Progress</span>
+            {% endif %}
+          </div>
+
+          <!-- Title and Target Role -->
+          <div class="w-100 text-center py-2">
+            <h5 class="fw-bold text-dark mb-1 text-truncate">{{ resume.title }}</h5>
+            <div class="text-xs text-muted text-truncate">{{ resume.target_job_role|default:'General Professional' }}</div>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="w-100">
+            <div class="d-flex justify-content-between text-xs text-muted mb-1">
+              <span>Resume Strength</span>
+              <span><strong>{{ resume.completion_percentage }}%</strong></span>
+            </div>
+            <div class="resume-progress-bar">
+              <div class="resume-progress-fill" style="width: {{ resume.completion_percentage }}%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="p-3 bg-white mt-auto">
+          <div class="d-flex justify-content-between align-items-center text-xs text-muted mb-3">
+            <span>Last edited: {{ resume.updated_at|date:"M d, Y" }}</span>
+            <span class="badge bg-light text-secondary border">A4 Standard</span>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a href="{% url 'resumes:edit' resume_id=resume.id %}" class="btn btn-primary-gradient btn-sm flex-grow-1 fw-semibold">
+              <i class="bi bi-pencil-square me-1"></i> Edit
+            </a>
+            <a href="{% url 'resumes:preview' resume_id=resume.id %}" class="btn btn-outline-secondary btn-sm" title="Preview">
+              <i class="bi bi-eye"></i>
+            </a>
+            <div class="dropdown">
+              <button class="btn btn-light border btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm small border">
+                <li><a class="dropdown-item py-1" href="{% url 'resumes:export_pdf' resume_id=resume.id %}"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Download PDF</a></li>
+                <li><a class="dropdown-item py-1" href="{% url 'resumes:export_docx' resume_id=resume.id %}"><i class="bi bi-file-earmark-word me-2 text-primary"></i>Export Word (.docx)</a></li>
+                <li><a class="dropdown-item py-1" href="{% url 'ats_analyzer:analyze_resume' resume_id=resume.id %}"><i class="bi bi-cpu me-2 text-success"></i>Run ATS Audit</a></li>
+                <li><a class="dropdown-item py-1" href="{% url 'resumes:duplicate' resume_id=resume.id %}"><i class="bi bi-copy me-2"></i>Duplicate</a></li>
+                <li><button class="dropdown-item py-1 text-dark" type="button" onclick="openRenameModal('{{ resume.id }}', '{{ resume.title|escapejs }}')"><i class="bi bi-pencil me-2 text-secondary"></i>Rename</button></li>
+                {% if filter_mode == 'archived' %}
+                  <li><a class="dropdown-item py-1 text-success" href="{% url 'resumes:unarchive' resume_id=resume.id %}"><i class="bi bi-arrow-counterclockwise me-2"></i>Restore Resume</a></li>
+                {% else %}
+                  <li><a class="dropdown-item py-1 text-muted" href="{% url 'resumes:archive' resume_id=resume.id %}" onclick="return confirm('Archive this resume?');"><i class="bi bi-archive me-2"></i>Archive</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-1 text-danger" href="{% url 'resumes:delete' resume_id=resume.id %}" onclick="return confirm('Are you sure you want to delete this resume?');"><i class="bi bi-trash3 me-2"></i>Delete</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- LIST VIEW (Toggled via JS) -->
+  <div id="resumesListView" class="card-linear bg-white d-none">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 small">
+        <thead class="table-light">
+          <tr>
+            <th>Resume Title & Role</th>
+            <th>Template</th>
+            <th>Strength</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for resume in resumes %}
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">{{ resume.title }}</div>
+              <div class="text-xs text-muted">{{ resume.target_job_role|default:'General Professional' }}</div>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ resume.template.name|default:'Modern Professional' }}</span>
+            </td>
+            <td style="min-width: 120px;">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress flex-grow-1" style="height: 6px;">
+                  <div class="progress-bar bg-primary" role="progressbar" style="width: {{ resume.completion_percentage }}%;"></div>
+                </div>
+                <span class="text-xs fw-bold">{{ resume.completion_percentage }}%</span>
+              </div>
+            </td>
+            <td>
+              {% if resume.is_completed %}
+                <span class="badge bg-success text-xs">Complete</span>
+              {% else %}
+                <span class="badge bg-warning text-dark text-xs">Draft</span>
+              {% endif %}
+            </td>
+            <td class="text-muted">{{ resume.updated_at|date:"M d, Y" }}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{% url 'resumes:edit' resume_id=resume.id %}" class="btn btn-sm btn-primary-gradient py-1 px-2" title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+                <a href="{% url 'resumes:preview' resume_id=resume.id %}" class="btn btn-sm btn-light border py-1 px-2" title="Preview">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'resumes:export_pdf' resume_id=resume.id %}" class="btn btn-sm btn-light border py-1 px-2" title="PDF">
+                  <i class="bi bi-file-earmark-pdf text-danger"></i>
+                </a>
+                <div class="dropdown d-inline-block">
+                  <button class="btn btn-light border btn-sm py-1 px-2" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end shadow-sm small border">
+                    <li><a class="dropdown-item py-1" href="{% url 'resumes:export_docx' resume_id=resume.id %}"><i class="bi bi-file-earmark-word me-2 text-primary"></i>Export Word (.docx)</a></li>
+                    <li><a class="dropdown-item py-1" href="{% url 'ats_analyzer:analyze_resume' resume_id=resume.id %}"><i class="bi bi-cpu me-2 text-success"></i>Run ATS Audit</a></li>
+                    <li><a class="dropdown-item py-1" href="{% url 'resumes:duplicate' resume_id=resume.id %}"><i class="bi bi-copy me-2"></i>Duplicate</a></li>
+                    <li><button class="dropdown-item py-1 text-dark" type="button" onclick="openRenameModal('{{ resume.id }}', '{{ resume.title|escapejs }}')"><i class="bi bi-pencil me-2 text-secondary"></i>Rename</button></li>
+                    {% if filter_mode == 'archived' %}
+                      <li><a class="dropdown-item py-1 text-success" href="{% url 'resumes:unarchive' resume_id=resume.id %}"><i class="bi bi-arrow-counterclockwise me-2"></i>Restore Resume</a></li>
+                    {% else %}
+                      <li><a class="dropdown-item py-1 text-muted" href="{% url 'resumes:archive' resume_id=resume.id %}" onclick="return confirm('Archive this resume?');"><i class="bi bi-archive me-2"></i>Archive</a></li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item py-1 text-danger" href="{% url 'resumes:delete' resume_id=resume.id %}" onclick="return confirm('Delete this resume?');"><i class="bi bi-trash3 me-2"></i>Delete</a></li>
+                  </ul>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">
+      <i class="bi bi-file-earmark-text"></i>
+    </div>
+    <div class="empty-state-title">No Resumes Found</div>
+    <div class="empty-state-text">
+      {% if query %}No resumes matched your search query "{{ query }}". Try searching with different keywords.{% else %}You haven't built any resumes yet. Start creating tailored resumes for your dream jobs.{% endif %}
+    </div>
+    <a href="{% url 'resumes:create' %}" class="btn btn-primary-gradient px-4 py-2 fw-bold shadow-sm">
+      <i class="bi bi-magic me-1"></i> Create New Resume
+    </a>
+  </div>
+{% endif %}
+{% endif %}
+
+<!-- Rename Resume Modal -->
+<div class="modal fade" id="renameModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <form id="renameForm" method="post" action="">
+        {% csrf_token %}
+        <div class="modal-header border-bottom px-4 pt-4 pb-3">
+          <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square text-primary me-2"></i>Rename Resume</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <label class="form-label small fw-semibold text-dark">Resume Title</label>
+          <input type="text" name="title" id="renameTitleInput" class="form-control" required placeholder="e.g., Senior Full Stack Resume">
+          <div class="form-text small text-muted">A clear name helps you distinguish variations tailored for different companies.</div>
+        </div>
+        <div class="modal-footer border-0 px-4 pb-4">
+          <button type="button" class="btn btn-light border px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-gradient px-4 fw-semibold">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const toggleBtn = document.getElementById('toggleViewBtn');
+  const viewIcon = document.getElementById('viewToggleIcon');
+  const gridView = document.getElementById('resumesGridView');
+  const listView = document.getElementById('resumesListView');
+
+  // Load saved preference
+  const savedMode = localStorage.getItem('resumeai_list_view_mode') || 'grid';
+  if (savedMode === 'list' && listView && gridView) {
+    gridView.classList.add('d-none');
+    listView.classList.remove('d-none');
+    viewIcon.className = 'bi bi-list-ul';
+  }
+
+  if (toggleBtn && gridView && listView) {
+    toggleBtn.addEventListener('click', function() {
+      const isGrid = !gridView.classList.contains('d-none');
+      if (isGrid) {
+        gridView.classList.add('d-none');
+        listView.classList.remove('d-none');
+        viewIcon.className = 'bi bi-list-ul';
+        localStorage.setItem('resumeai_list_view_mode', 'list');
+      } else {
+        listView.classList.add('d-none');
+        gridView.classList.remove('d-none');
+        viewIcon.className = 'bi bi-grid-fill';
+        localStorage.setItem('resumeai_list_view_mode', 'grid');
+      }
+    });
+  }
+});
+
+function openRenameModal(resumeId, currentTitle) {
+  const form = document.getElementById('renameForm');
+  const input = document.getElementById('renameTitleInput');
+  if (form && input) {
+    form.action = `/resumes/${resumeId}/rename/`;
+    input.value = currentTitle;
+    const modal = new bootstrap.Modal(document.getElementById('renameModal'));
+    modal.show();
+  }
+}
+</script>
+{% endblock %}

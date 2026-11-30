@@ -1,0 +1,99 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Job Match Analysis{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <a href="{% url 'job_matcher:index' %}" class="small text-muted text-decoration-none mb-1 d-inline-block">
+        &larr; Back to Job Matcher
+      </a>
+      <h3 class="fw-bold text-dark mb-0">{{ match.job_description.title }} at {{ match.job_description.company }}</h3>
+      <p class="text-muted small">Evaluated against resume: <strong>{{ match.resume.title }}</strong></p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'job_matcher:save_tailored' match_id=match.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success fw-bold">
+          <i class="bi bi-clock-history me-1"></i> Save Tailored Resume Version
+        </button>
+      </form>
+      <a href="{% url 'resumes:edit' resume_id=match.resume.id %}" class="btn btn-primary-gradient fw-bold">
+        <i class="bi bi-pencil-square me-1"></i> Edit Resume
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Match Score Highlight Card -->
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-4 text-center border-lg-end">
+      <div class="display-3 fw-bold {% if match.match_percentage >= 75 %}text-success{% elif match.match_percentage >= 50 %}text-warning{% else %}text-danger{% endif %} mb-1">
+        {{ match.match_percentage }}%
+      </div>
+      <h5 class="fw-bold text-dark mb-1">Estimated Role Match</h5>
+      <p class="text-muted small mb-0">Based on required technical skills & keywords</p>
+    </div>
+
+    <div class="col-lg-8">
+      <h6 class="fw-bold text-dark mb-2">Tailored Professional Summary Proposal</h6>
+      <p class="p-3 bg-light rounded-3 text-secondary small lh-base mb-3 border">
+        "{{ match.tailored_summary }}"
+      </p>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ match.tailored_summary|escapejs }}'); alert('Copied tailored summary to clipboard!');">
+        <i class="bi bi-clipboard me-1"></i> Copy to Clipboard
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Skills Match & Gap Column -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cpu text-primary me-2"></i>Skills Match Breakdown</h5>
+
+      <div class="mb-4">
+        <div class="small fw-semibold text-success mb-2"><i class="bi bi-check-circle-fill me-1"></i>Matching Skills Detected ({{ match.matched_skills|length }}):</div>
+        <div class="d-flex flex-wrap gap-1">
+          {% for sk in match.matched_skills %}
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 p-2">{{ sk }}</span>
+          {% empty %}
+            <span class="text-muted small">No overlapping skills found.</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div>
+        <div class="small fw-semibold text-danger mb-2"><i class="bi bi-exclamation-octagon-fill me-1"></i>Missing Skills Mentioned in Posting ({{ match.missing_skills|length }}):</div>
+        <div class="text-xs text-muted mb-2">Only add missing skills to your resume if you genuinely have experience using them.</div>
+        <div class="d-flex flex-wrap gap-1">
+          {% for sk in match.missing_skills %}
+            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 p-2">+ Add {{ sk }}</span>
+          {% empty %}
+            <span class="text-success small">No missing skills detected!</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actionable Recommendations Column -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Optimization Checklist</h5>
+
+      <div class="d-flex flex-column gap-3">
+        {% for tip in match.improvement_suggestions %}
+        <div class="p-3 border rounded-3 bg-light d-flex align-items-start gap-2">
+          <i class="bi bi-arrow-right-circle text-primary fs-5 mt-1"></i>
+          <span class="small text-secondary">{{ tip }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

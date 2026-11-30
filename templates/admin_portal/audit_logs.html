@@ -1,0 +1,96 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Audit Logs – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">System Security & Audit Logs</h3>
+    <p class="text-muted small mb-0">Immutable records of authentication events, user updates, and administrative checkpoints.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge bg-secondary bg-opacity-10 text-secondary p-2 px-3 fw-bold">
+      <i class="bi bi-shield-lock-fill me-1"></i> Read-Only Ledger
+    </span>
+  </div>
+</div>
+
+<!-- Search & Category Filters -->
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-7">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by action, email, or IP address..." value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="category" class="form-select">
+        <option value="all" {% if category == 'all' %}selected{% endif %}>All Categories</option>
+        <option value="security" {% if category == 'security' %}selected{% endif %}>Security Events</option>
+        <option value="auth" {% if category == 'auth' %}selected{% endif %}>Authentication</option>
+        <option value="billing" {% if category == 'billing' %}selected{% endif %}>Billing & Monetization</option>
+        <option value="system" {% if category == 'system' %}selected{% endif %}>System Configuration</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4F46E5; border:none;">Filter Logs</button>
+    </div>
+  </form>
+</div>
+
+<div class="admin-table shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Action</th>
+          <th>User Actor</th>
+          <th>IP Address</th>
+          <th>Audit Details</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>
+            <span class="badge {% if log.category == 'security' %}bg-danger{% elif log.category == 'auth' %}bg-primary{% else %}bg-dark{% endif %} text-white font-monospace">
+              {{ log.category|upper }}
+            </span>
+          </td>
+          <td class="fw-bold text-dark">{{ log.action }}</td>
+          <td class="text-secondary">{{ log.user_email|default:'Anonymous / System' }}</td>
+          <td><code>{{ log.ip_address|default:'127.0.0.1' }}</code></td>
+          <td class="text-muted text-truncate" style="max-width: 250px;" title="{{ log.details }}">
+            {% if log.details %}
+              <span class="badge bg-light text-dark border font-monospace">{{ log.details }}</span>
+            {% else %}
+              <span class="text-xs">&mdash;</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4 text-muted">No audit logs matching search filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Audit log pagination" class="mt-4">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}&category={{ category }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}&category={{ category }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

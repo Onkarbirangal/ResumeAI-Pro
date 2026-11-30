@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard – ResumeAI Pro{% endblock %}</title>
+
+  <!-- Local Vendor Styles (Bootstrap 5 + Bootstrap Icons) -->
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+
+  <!-- Centralized Design System CSS -->
+  <link rel="stylesheet" href="/static/css/design-system.css">
+
+  <!-- User Portal CSS -->
+  <link rel="stylesheet" href="/static/css/user-dashboard.css">
+  <link rel="stylesheet" href="/static/css/resume-builder.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="user-portal-body">
+
+  <div class="app-layout">
+    <!-- USER SIDEBAR (Linear/Stripe Inspired 4-Section Architecture) -->
+    <aside class="user-sidebar" id="userSidebar">
+      <div class="user-sidebar-header">
+        <a href="{% url 'dashboard:index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+          <div class="rounded-3 bg-primary text-white d-flex align-items-center justify-content-center shadow-xs" style="width: 32px; height: 32px; font-size: 1.1rem;">
+            <i class="bi bi-file-earmark-person-fill"></i>
+          </div>
+          <span class="fw-bold text-dark fs-5 tracking-tight">ResumeAI<span class="text-primary"> Pro</span></span>
+        </a>
+        <button class="btn btn-sm btn-ghost border-0 d-lg-none" type="button" id="sidebarCloseBtn" aria-label="Close Sidebar">
+          <i class="bi bi-x-lg text-secondary"></i>
+        </button>
+      </div>
+
+      <div class="user-sidebar-nav">
+        <!-- 1. WORKSPACE -->
+        <div class="nav-category-label">Workspace</div>
+        <a href="{% url 'dashboard:index' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+          <i class="bi bi-grid-1x2"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{% url 'resumes:list' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'resumes' and request.resolver_match.url_name == 'list' and not request.GET.filter %}active{% endif %}">
+          <i class="bi bi-file-earmark-text"></i>
+          <span>My Resumes</span>
+        </a>
+        <a href="{% url 'resumes:create' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'resumes' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+          <i class="bi bi-plus-circle"></i>
+          <span>Create Resume</span>
+        </a>
+        <a href="{% url 'ai_assistant:index' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'ai_assistant' %}active{% endif %}">
+          <i class="bi bi-stars text-primary"></i>
+          <span>AI Resume Builder</span>
+        </a>
+        <a href="{% url 'templates_manager:gallery' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'templates_manager' and not request.GET.filter %}active{% endif %}">
+          <i class="bi bi-palette2"></i>
+          <span>Template Gallery</span>
+        </a>
+
+        <!-- 2. AI CAREER TOOLS -->
+        <div class="nav-category-label mt-3">AI Career Tools</div>
+        <a href="{% url 'ats_analyzer:index' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'ats_analyzer' %}active{% endif %}">
+          <i class="bi bi-cpu"></i>
+          <span>ATS Resume Checker</span>
+        </a>
+        <a href="{% url 'job_matcher:index' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'job_matcher' %}active{% endif %}">
+          <i class="bi bi-briefcase"></i>
+          <span>Job Description Matcher</span>
+        </a>
+        <a href="{% url 'cover_letters:list' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'cover_letters' %}active{% endif %}">
+          <i class="bi bi-envelope-paper"></i>
+          <span>AI Cover Letter</span>
+        </a>
+        <a href="{% url 'resume_import:index' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'resume_import' %}active{% endif %}">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <span>Resume Import</span>
+        </a>
+
+        <!-- 3. MY LIBRARY -->
+        <div class="nav-category-label mt-3">My Library</div>
+        <a href="{% url 'resumes:list' %}?filter=versions" class="sidebar-nav-item {% if request.GET.filter == 'versions' %}active{% endif %}">
+          <i class="bi bi-clock-history"></i>
+          <span>Resume Versions</span>
+        </a>
+        <a href="{% url 'payments:history' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'payments' %}active{% endif %}">
+          <i class="bi bi-download"></i>
+          <span>Download History</span>
+        </a>
+        <a href="{% url 'templates_manager:gallery' %}?filter=favorites" class="sidebar-nav-item {% if request.GET.filter == 'favorites' %}active{% endif %}">
+          <i class="bi bi-bookmark-heart"></i>
+          <span>Saved Templates</span>
+        </a>
+
+        <!-- 4. ACCOUNT -->
+        <div class="nav-category-label mt-3">Account</div>
+        <a href="{% url 'accounts:profile' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'accounts' and request.resolver_match.url_name == 'profile' %}active{% endif %}">
+          <i class="bi bi-person-circle"></i>
+          <span>Profile</span>
+        </a>
+        <a href="{% url 'subscriptions:manage' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'subscriptions' %}active{% endif %}">
+          <i class="bi bi-credit-card"></i>
+          <span>Subscription</span>
+        </a>
+        <a href="{% url 'notifications:list' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}">
+          <i class="bi bi-bell"></i>
+          <span>Notifications</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger rounded-pill nav-badge-pill">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+        <a href="{% url 'support:home' %}" class="sidebar-nav-item {% if request.resolver_match.app_name == 'support' %}active{% endif %}">
+          <i class="bi bi-question-circle"></i>
+          <span>Support</span>
+        </a>
+        <a href="{% url 'accounts:profile' %}#settings" class="sidebar-nav-item">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="sidebar-nav-item text-danger">
+          <i class="bi bi-box-arrow-right text-danger"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+
+      <!-- User Plan Badge in Footer -->
+      <div class="user-sidebar-footer">
+        <div class="p-3 bg-white border rounded-3 shadow-xs">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-xs fw-bold text-uppercase text-muted">Plan Status</span>
+            <span class="badge {% if user.subscription.plan.plan_type == 'pro' %}bg-primary{% else %}bg-secondary bg-opacity-10 text-secondary{% endif %} text-uppercase text-xs fw-bold">
+              {{ user.subscription.plan.name|default:'Free Tier' }}
+            </span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center text-xs text-secondary mb-1">
+            <span>AI Credits</span>
+            <span class="fw-bold text-dark">{{ user.subscription.ai_credits_balance|default:10 }} left</span>
+          </div>
+          <div class="progress mb-3" style="height: 5px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ user.subscription.ai_credits_balance|default:20 }}%; max-width: 100%;"></div>
+          </div>
+          <a href="{% url 'subscriptions:plans' %}" class="btn btn-outline-primary btn-sm w-100 fw-semibold text-xs py-1">
+            {% if user.subscription.plan.plan_type == 'pro' %}Manage Subscription{% else %}Upgrade to Pro{% endif %}
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN APP WRAPPER -->
+    <div class="main-content-wrapper" id="mainWrapper">
+      <!-- User Top Navbar -->
+      <header class="user-top-navbar gap-2">
+        <div class="d-flex align-items-center gap-2 gap-sm-3 flex-grow-1 min-w-0 overflow-hidden">
+          <!-- Mobile Sidebar Toggle -->
+          <button class="btn btn-sm btn-light border d-lg-none px-2 flex-shrink-0" type="button" id="sidebarToggle" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          <!-- Desktop Sidebar Collapse Toggle -->
+          <button class="btn btn-sm btn-ghost border-0 text-secondary d-none d-lg-inline-flex p-1 flex-shrink-0" type="button" id="desktopSidebarToggle" title="Toggle sidebar">
+            <i class="bi bi-layout-sidebar-inset fs-5"></i>
+          </button>
+
+          <!-- Breadcrumb & Page Title (Responsive Unified Display) -->
+          <div class="flex-grow-1 min-w-0 overflow-hidden">
+            {% block breadcrumbs %}
+            <nav aria-label="breadcrumb" class="min-w-0 overflow-hidden">
+              <ol class="modern-breadcrumb mb-0 flex-nowrap">
+                <li class="d-none d-md-flex flex-shrink-0"><a href="{% url 'dashboard:index' %}">Home</a></li>
+                <li class="active fw-bold text-dark" aria-current="page">{% block breadcrumb_active %}{% block page_title %}Workspace{% endblock %}{% endblock %}</li>
+              </ol>
+            </nav>
+            {% endblock %}
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-1 gap-md-3 flex-shrink-0">
+          {% if is_admin_user %}
+            <a href="{% url 'admin_portal:dashboard' %}" class="btn btn-sm btn-outline-danger fw-semibold d-none d-md-inline-flex align-items-center gap-1">
+              <i class="bi bi-shield-lock-fill"></i> <span class="d-none d-xl-inline">Admin Portal</span>
+            </a>
+          {% endif %}
+
+          <!-- New Resume CTA Button -->
+          <a href="{% url 'resumes:create' %}" class="btn btn-primary-gradient btn-sm fw-semibold d-inline-flex align-items-center gap-1 px-2 px-md-3" aria-label="Create New Resume">
+            <i class="bi bi-plus-lg"></i> <span class="d-none d-md-inline">New Resume</span>
+          </a>
+
+          <!-- Notification Bell -->
+          <a href="{% url 'notifications:list' %}" class="btn btn-light btn-sm border position-relative px-2" title="Notifications" aria-label="Notifications">
+            <i class="bi bi-bell text-secondary"></i>
+            {% if unread_notifications_count > 0 %}
+              <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                <span class="visually-hidden">New alerts</span>
+              </span>
+            {% endif %}
+          </a>
+
+          <!-- User Dropdown Profile Menu -->
+          <div class="dropdown">
+            <button class="btn btn-light btn-sm d-flex align-items-center gap-2 border dropdown-toggle p-1 pe-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-xs" style="width:28px; height:28px; font-weight:700; font-size:0.8rem;">
+                {{ user.first_name|default:user.username|slice:":1"|upper }}
+              </div>
+              <div class="text-start d-none d-md-block lh-1">
+                <div class="small fw-semibold text-dark text-truncate" style="max-width: 110px;">{{ user.profile.display_name }}</div>
+                <div class="text-xs text-muted">{{ user.subscription.plan.name|default:'Free' }}</div>
+              </div>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-bold text-dark small text-truncate">{{ user.profile.display_name }}</div>
+                <div class="text-xs text-muted text-truncate">{{ user.email }}</div>
+              </li>
+              <li><a class="dropdown-item py-2 small" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2 text-secondary"></i>My Profile</a></li>
+              <li><a class="dropdown-item py-2 small" href="{% url 'subscriptions:manage' %}"><i class="bi bi-credit-card me-2 text-secondary"></i>Subscription & Billing</a></li>
+              <li><a class="dropdown-item py-2 small" href="{% url 'support:home' %}"><i class="bi bi-question-circle me-2 text-secondary"></i>Help & Support</a></li>
+              <li><a class="dropdown-item py-2 small" href="{% url 'accounts:profile' %}#settings"><i class="bi bi-gear me-2 text-secondary"></i>Account Settings</a></li>
+              {% if is_admin_user %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 small text-danger" href="{% url 'admin_portal:dashboard' %}"><i class="bi bi-shield-lock me-2"></i>Admin Dashboard</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2 small text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Messages -->
+      {% if messages %}
+      <div class="px-4 pt-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Page Content -->
+      <main class="page-container">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="globalToastContainer" style="z-index: 1090;"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Bootstrap JS & Chart.js (Local Bundled) -->
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="/static/vendor/chartjs/chart.umd.min.js"></script>
+
+  <script>
+  window.showToast = function(message, type = 'success') {
+    const container = document.getElementById('globalToastContainer');
+    if (!container) return;
+    const iconMap = {
+      success: 'bi-check-circle-fill text-success',
+      danger: 'bi-exclamation-triangle-fill text-danger',
+      warning: 'bi-exclamation-circle-fill text-warning',
+      info: 'bi-info-circle-fill text-primary'
+    };
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast align-items-center bg-white border shadow-lg rounded-3 mb-2 show';
+    toastEl.setAttribute('role', 'alert');
+    toastEl.innerHTML = `
+      <div class="d-flex align-items-center p-2 px-3 gap-2">
+        <i class="bi ${iconMap[type] || iconMap.info} fs-5"></i>
+        <div class="toast-body p-0 small fw-semibold text-dark flex-grow-1"></div>
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    `;
+    toastEl.querySelector('.toast-body').textContent = message;
+    container.appendChild(toastEl);
+    setTimeout(() => {
+      toastEl.classList.remove('show');
+      setTimeout(() => toastEl.remove(), 300);
+    }, 3500);
+  };
+  </script>
+
+  <!-- Mobile Off-Canvas Sidebar Controller -->
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.querySelector('.user-sidebar');
+    const toggleBtn = document.getElementById('sidebarToggle');
+    const closeBtn = document.getElementById('sidebarCloseBtn');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    function openSidebar() {
+      if (sidebar && backdrop) {
+        sidebar.classList.add('show-mobile');
+        backdrop.classList.add('show');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      if (sidebar && backdrop) {
+        sidebar.classList.remove('show-mobile');
+        backdrop.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+    if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
+    if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+    // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && sidebar && sidebar.classList.contains('show-mobile')) {
+        closeSidebar();
+      }
+    });
+
+    // Close when navigating on small screens
+    const navItems = document.querySelectorAll('.sidebar-nav-item');
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        if (window.innerWidth < 992) {
+          closeSidebar();
+        }
+      });
+    });
+
+    // Desktop Collapse Toggle & Dynamic Collapsed Tooltips
+    const desktopToggle = document.getElementById('desktopSidebarToggle');
+    const mainWrapper = document.getElementById('mainWrapper');
+
+    function syncSidebarTooltips() {
+      const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+      navItems.forEach(item => {
+        const label = item.querySelector('span')?.textContent?.trim();
+        const existingTooltip = bootstrap.Tooltip.getInstance(item);
+        if (isCollapsed && label) {
+          item.setAttribute('data-bs-title', label);
+          item.setAttribute('data-bs-placement', 'right');
+          if (!existingTooltip) {
+            new bootstrap.Tooltip(item);
+          }
+        } else {
+          item.removeAttribute('data-bs-title');
+          if (existingTooltip) {
+            existingTooltip.dispose();
+          }
+        }
+      });
+    }
+
+    if (desktopToggle && sidebar && mainWrapper) {
+      if (localStorage.getItem('resumeai_sidebar_collapsed') === 'true' && window.innerWidth >= 992) {
+        sidebar.classList.add('collapsed');
+        mainWrapper.classList.add('expanded');
+      }
+      syncSidebarTooltips();
+
+      desktopToggle.addEventListener('click', function() {
+        sidebar.classList.toggle('collapsed');
+        mainWrapper.classList.toggle('expanded');
+        const isCollapsed = sidebar.classList.contains('collapsed');
+        localStorage.setItem('resumeai_sidebar_collapsed', isCollapsed);
+        syncSidebarTooltips();
+      });
+    }
+  });
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

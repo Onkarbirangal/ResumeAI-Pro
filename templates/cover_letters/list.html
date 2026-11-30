@@ -1,0 +1,62 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}AI Cover Letters{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">My Cover Letters</h3>
+    <p class="text-muted small mb-0">Create, customize, and export job-specific cover letters with AI.</p>
+  </div>
+  <a href="{% url 'cover_letters:create' %}" class="btn btn-primary-gradient fw-bold">
+    <i class="bi bi-plus-lg me-1"></i> Generate New Cover Letter
+  </a>
+</div>
+
+{% if letters %}
+<div class="row g-4">
+  {% for letter in letters %}
+  <div class="col-lg-4 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-primary bg-opacity-10 text-primary">{{ letter.get_tone_display }}</span>
+        <span class="text-xs text-muted">{{ letter.updated_at|date:"M d, Y" }}</span>
+      </div>
+      <h5 class="fw-bold text-dark mb-1">{{ letter.company_name }}</h5>
+      <div class="text-xs text-primary fw-semibold mb-3">{{ letter.job_title }}</div>
+      <p class="text-secondary small text-truncate-3 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+        {{ letter.content }}
+      </p>
+
+      <div class="pt-3 border-top mt-auto d-flex justify-content-between align-items-center">
+        <a href="{% url 'cover_letters:edit' letter_id=letter.id %}" class="btn btn-primary btn-sm fw-semibold">
+          <i class="bi bi-pencil me-1"></i> Edit
+        </a>
+        <div class="btn-group">
+          <a href="{% url 'cover_letters:export_pdf' letter_id=letter.id %}" class="btn btn-outline-danger btn-sm" title="PDF">
+            <i class="bi bi-file-earmark-pdf"></i>
+          </a>
+          <a href="{% url 'cover_letters:export_docx' letter_id=letter.id %}" class="btn btn-outline-primary btn-sm" title="DOCX">
+            <i class="bi bi-file-earmark-word"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+  <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3 mx-auto">
+    <i class="bi bi-envelope-paper display-5"></i>
+  </div>
+  <h4 class="fw-bold text-dark">No Cover Letters Created Yet</h4>
+  <p class="text-muted small max-w-400 mx-auto mb-4">
+    Tailor compelling letters for each job application to stand out from other candidates.
+  </p>
+  <a href="{% url 'cover_letters:create' %}" class="btn btn-primary-gradient px-4 py-2 fw-bold">
+    <i class="bi bi-stars me-1"></i> Generate First Cover Letter
+  </a>
+</div>
+{% endif %}
+{% endblock %}

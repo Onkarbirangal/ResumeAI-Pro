@@ -1,0 +1,384 @@
+/* ==========================================================================
+   RESUMEAI PRO - ADVANCED 3-COLUMN RESUME BUILDER CSS
+   Desktop: 230px Left Nav | Flexible Form Center | 420px Live A4 Preview Right
+   Tablet: Tabbed / Split View | Mobile: 1-Column with Sticky Bar & Scaled Preview
+   ========================================================================== */
+
+.builder-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Builder Top Action Bar */
+.builder-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-title-input {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--input-radius);
+  padding: 4px 8px;
+  width: 100%;
+  max-width: 340px;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+
+.builder-title-input:hover,
+.builder-title-input:focus {
+  background: white;
+  border-color: var(--border);
+  outline: none;
+}
+
+/* 3-COLUMN MAIN LAYOUT */
+.builder-container {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  min-height: calc(100vh - 170px);
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   LEFT PANE: Section Navigation & Completion Score (250px Desktop, Drawer <1200px)
+   -------------------------------------------------------------------------- */
+.builder-left-pane {
+  width: 250px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+  max-height: calc(100vh - 170px);
+}
+
+.builder-section-nav {
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.builder-section-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  color: #334155;
+  font-weight: 500;
+  font-size: 13.5px;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.builder-section-item:hover {
+  background: #F1F5F9;
+  color: var(--primary);
+}
+
+.builder-section-item.active {
+  background: #EEF2FF;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   CENTER PANE: Form Input Cards (Flexible)
+   -------------------------------------------------------------------------- */
+.builder-center-pane {
+  flex: 1;
+  background: var(--background);
+  overflow-y: auto;
+  max-height: calc(100vh - 160px);
+  padding: 1.5rem 1.75rem 3rem;
+  min-width: 0;
+}
+
+.builder-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: var(--card-padding-desktop);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  margin-bottom: 1.25rem;
+}
+
+.builder-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.builder-helper-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   RIGHT PANE: Live A4 Resume Preview (440px)
+   -------------------------------------------------------------------------- */
+.builder-right-pane {
+  width: 440px;
+  background: #F1F5F9;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  max-height: calc(100vh - 160px);
+}
+
+.preview-toolbar {
+  min-height: 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.preview-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   A4 SHEET PROPORTION & SCALING (210mm x 297mm)
+   Preserves true A4 physical aspect ratio with deliberate panning when zoomed
+   -------------------------------------------------------------------------- */
+.a4-scale-wrapper {
+  min-width: 100%;
+  width: max-content;
+  display: flex;
+  justify-content: center;
+}
+
+.a4-sizer {
+  position: relative;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.a4-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  padding: 16mm 14mm;
+  box-sizing: border-box;
+  transform-origin: top left;
+  position: relative;
+  transform: scale(var(--resume-scale, 0.50));
+}
+
+/* Drawer backdrop for section navigation on <1200px */
+.builder-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.builder-drawer-backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Tablet & Mobile Tab + Drawer Toolbar */
+.builder-view-tabs {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: 0.65rem;
+  gap: 0.5rem;
+  flex-direction: column;
+}
+
+/* Mobile Sticky Bottom Action Bar */
+.builder-mobile-bottom-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 0.6rem 0.85rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  z-index: 1025;
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Preview Page Action Grid on Mobile */
+.preview-actions-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 575.98px) {
+  .preview-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .preview-actions-grid > .preview-action-full {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Resume Builder)
+   ========================================================================== */
+
+/* LAPTOP / TABLET / MOBILE Drawer Transformation (< 1200px) */
+@media (max-width: 1199.98px) {
+  .builder-container {
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .builder-view-tabs {
+    display: flex;
+  }
+
+  /* Transform Left Pane into Non-Squeezing Slide-Out Drawer */
+  .builder-left-pane {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 295px;
+    max-width: 85vw;
+    max-height: 100vh;
+    z-index: 1055;
+    border-right: 1px solid var(--border);
+    box-shadow: 6px 0 30px rgba(15, 23, 42, 0.18);
+    transform: translateX(-105%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 1rem !important;
+  }
+
+  .builder-left-pane.show-drawer {
+    transform: translateX(0);
+  }
+
+  .builder-center-pane {
+    max-height: none;
+    padding: 1rem;
+  }
+
+  .builder-center-pane.mobile-preview-hidden {
+    display: none;
+  }
+
+  .builder-right-pane {
+    width: 100%;
+    max-height: none;
+    border-left: none;
+    border-top: none;
+    display: none;
+  }
+
+  .builder-right-pane.mobile-preview-active {
+    display: flex;
+  }
+
+  .a4-sheet {
+    transform: scale(var(--resume-scale, 0.65));
+  }
+}
+
+/* MOBILE VIEWPORTS (320px - 991.98px sticky footer & bottom clearance) */
+@media (max-width: 991.98px) {
+  .builder-center-pane {
+    padding: 0.85rem 0.75rem 6rem; /* clears sticky mobile bottom bar cleanly */
+  }
+
+  .builder-mobile-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .builder-container {
+    border-radius: 10px;
+  }
+
+  .builder-form-card {
+    padding: 1rem;
+    border-radius: 10px;
+  }
+
+  .builder-section-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .a4-sheet {
+    transform: scale(var(--resume-scale, 0.40));
+  }
+}
+
+/* Print Stylesheet Overrides */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .a4-sheet, .a4-sheet * {
+    visibility: visible;
+  }
+  .a4-sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 16mm 14mm !important;
+    box-shadow: none !important;
+  }
+}

@@ -1,0 +1,33 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Template Categories – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Template Categories</h3>
+    <p class="text-muted small mb-0">Browse and manage template groupings across 7 certified industry sectors.</p>
+  </div>
+  <a href="{% url 'admin_portal:templates' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+    &larr; View 60 Templates
+  </a>
+</div>
+
+<div class="row g-4">
+  {% for cat in categories %}
+  <div class="col-lg-4 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <i class="bi {{ cat.icon }} text-primary fs-4"></i>
+        <h5 class="fw-bold text-dark mb-0">{{ cat.name }}</h5>
+      </div>
+      <p class="text-muted small flex-grow-1">{{ cat.description }}</p>
+      <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+        <span class="badge bg-primary bg-opacity-10 text-primary">{{ cat.t_count }} Active Templates</span>
+        <span class="text-xs text-muted">Order: #{{ cat.display_order }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

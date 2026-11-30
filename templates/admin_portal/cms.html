@@ -1,0 +1,40 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Website CMS – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Website Content Management (CMS)</h3>
+  <p class="text-muted small mb-0">Manage marketing copy, announcement bar, FAQs, and platform policies in real-time.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+  <h5 class="fw-bold text-dark mb-3">Homepage Content</h5>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Hero Section Headline</label>
+      <input type="text" name="hero_headline" class="form-control" value="{{ setting.hero_headline }}">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Hero Section Subtitle</label>
+      <textarea name="hero_subtitle" class="form-control" rows="3">{{ setting.hero_subtitle }}</textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label small fw-semibold">Top Announcement Bar Text</label>
+      <input type="text" name="announcement_bar_text" class="form-control" value="{{ setting.announcement_bar_text }}">
+    </div>
+
+    <div class="form-check form-switch mb-4">
+      <input class="form-check-input" type="checkbox" name="announcement_bar_active" id="ann_active" {% if setting.announcement_bar_active %}checked{% endif %}>
+      <label class="form-check-label small fw-semibold" for="ann_active">Display Announcement Bar</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary fw-semibold" style="background:#4F46E5; border:none;">
+      Update Homepage CMS
+    </button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% comment %}Reusable Miniature Visual Layout Preview matching all 60 templates' layout_type & palette{% endcomment %}
+<div class="template-preview-canvas p-2 d-flex flex-column overflow-hidden bg-white rounded border" style="font-size: 9px;">
+  {% if t.layout_type == 'modern_header' or t.layout_type == 'executive_split' %}
+    <!-- Full Header Banner -->
+    <div class="rounded-1 px-2 py-2 mb-2 text-white" style="background: {{ t.default_primary_color }};">
+      <div style="height: 6px; width: 52%; background: #ffffff; border-radius: 3px; opacity: 0.95;"></div>
+      <div class="mt-1" style="height: 3px; width: 35%; background: {{ t.default_secondary_color }}; filter: brightness(1.4); border-radius: 2px;"></div>
+    </div>
+    <div class="d-flex gap-2 flex-grow-1">
+      <div style="flex: 2;">
+        <div style="height: 4px; width: 55%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+        <div style="height: 3px; width: 95%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+        <div style="height: 3px; width: 88%; background: #E2E8F0; border-radius: 2px; margin-bottom: 6px;"></div>
+        <div style="height: 4px; width: 45%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+        <div style="height: 3px; width: 90%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+      </div>
+      {% if t.layout_type == 'executive_split' %}
+      <div class="border-start ps-2" style="flex: 1;">
+        <div style="height: 4px; width: 70%; background: {{ t.default_secondary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+        <div style="height: 3px; width: 90%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+        <div style="height: 3px; width: 75%; background: #E2E8F0; border-radius: 2px;"></div>
+      </div>
+      {% endif %}
+    </div>
+  {% elif t.layout_type == 'two_column_left' or t.layout_type == 'two_column_right' %}
+    <!-- Left / Right Two-Column Layout -->
+    <div class="d-flex gap-2 flex-grow-1 h-100">
+      <div class="p-1 rounded-1" style="width: 34%; background: #F1F5F9; border-top: 3px solid {{ t.default_primary_color }}; {% if t.layout_type == 'two_column_right' %}order: 2;{% endif %}">
+        <div class="rounded-circle mb-2 mx-auto" style="width: 16px; height: 16px; background: {{ t.default_primary_color }}; opacity: 0.85;"></div>
+        <div style="height: 3px; width: 80%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+        <div style="height: 2.5px; width: 90%; background: #CBD5E1; border-radius: 2px; margin-bottom: 2px;"></div>
+        <div style="height: 2.5px; width: 75%; background: #CBD5E1; border-radius: 2px; margin-bottom: 6px;"></div>
+        <div class="d-flex flex-wrap gap-1">
+          <span style="height: 5px; width: 18px; background: #E2E8F0; border-radius: 2px;"></span>
+          <span style="height: 5px; width: 14px; background: #E2E8F0; border-radius: 2px;"></span>
+        </div>
+      </div>
+      <div style="flex: 1; {% if t.layout_type == 'two_column_right' %}order: 1;{% endif %}">
+        <div style="height: 6px; width: 65%; background: #0F172A; border-radius: 3px; margin-bottom: 3px;"></div>
+        <div style="height: 3px; width: 45%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 8px;"></div>
+        <div style="height: 3px; width: 95%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+        <div style="height: 3px; width: 88%; background: #E2E8F0; border-radius: 2px; margin-bottom: 7px;"></div>
+        <div style="height: 4px; width: 50%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+        <div style="height: 3px; width: 92%; background: #E2E8F0; border-radius: 2px;"></div>
+      </div>
+    </div>
+  {% else %}
+    <!-- Single Column / ATS Classic / Minimal / Compact Grid -->
+    <div style="border-top: 4px solid {{ t.default_primary_color }}; padding-top: 6px;" class="flex-grow-1 d-flex flex-column">
+      <div class="d-flex align-items-center justify-content-between border-bottom pb-1 mb-2">
+        <div style="height: 6px; width: 56%; background: #0F172A; border-radius: 3px;"></div>
+        <div style="height: 4px; width: 22%; background: {{ t.default_secondary_color }}; border-radius: 2px;"></div>
+      </div>
+      <div style="height: 3.5px; width: 42%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+      <div style="height: 3px; width: 96%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+      <div style="height: 3px; width: 86%; background: #E2E8F0; border-radius: 2px; margin-bottom: 7px;"></div>
+      <div style="height: 3.5px; width: 38%; background: {{ t.default_primary_color }}; border-radius: 2px; margin-bottom: 4px;"></div>
+      <div style="height: 3px; width: 92%; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px;"></div>
+      <div style="height: 3px; width: 78%; background: #E2E8F0; border-radius: 2px;"></div>
+    </div>
+  {% endif %}
+</div>

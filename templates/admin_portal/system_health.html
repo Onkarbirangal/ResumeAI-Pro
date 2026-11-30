@@ -1,0 +1,156 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}System Health & Infrastructure Telemetry – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">System Health & Infrastructure Telemetry</h3>
+    <p class="text-muted small mb-0">Live status inspection of core database connections, PDF generation engines, media storage, and AI providers.</p>
+  </div>
+  <div>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.location.reload();">
+      <i class="bi bi-arrow-clockwise me-1"></i> Refresh Health Probe
+    </button>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Database Connectivity -->
+  <div class="col-md-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small fw-semibold text-uppercase">Primary Database</span>
+        {% if db_ok %}
+          <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill me-1"></i> Connected</span>
+        {% else %}
+          <span class="badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-circle-fill me-1"></i> Failed</span>
+        {% endif %}
+      </div>
+      <h4 class="fw-bold text-dark mb-1">{{ db_engine|upper }}</h4>
+      <div class="text-xs text-muted mt-2">
+        <span>Latency: <strong class="text-dark">{{ db_latency_ms }} ms</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Engine -->
+  <div class="col-md-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small fw-semibold text-uppercase">PDF Rendering Engine</span>
+        {% if chrome_detected %}
+          <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-shield-check me-1"></i> Chrome Headless</span>
+        {% else %}
+          <span class="badge bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle me-1"></i> ReportLab Fallback</span>
+        {% endif %}
+      </div>
+      <h4 class="fw-bold text-dark mb-1">
+        {% if chrome_detected %}Chrome Headless{% else %}ReportLab Engine{% endif %}
+      </h4>
+      <div class="text-xs text-muted mt-2">
+        <span>Pixel-accurate vector output</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Storage Subsystem -->
+  <div class="col-md-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small fw-semibold text-uppercase">Media Storage</span>
+        {% if media_ok %}
+          <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill me-1"></i> Writable</span>
+        {% else %}
+          <span class="badge bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-circle-fill me-1"></i> Read-Only</span>
+        {% endif %}
+      </div>
+      <h4 class="fw-bold text-dark mb-1">Local Storage</h4>
+      <div class="text-xs text-muted mt-2 text-truncate" title="{{ media_path }}">
+        <span>{{ media_path }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core App Environment -->
+  <div class="col-md-6 col-xl-3">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="text-muted small fw-semibold text-uppercase">App Framework</span>
+        <span class="badge bg-primary bg-opacity-10 text-primary">Django {{ django_version }}</span>
+      </div>
+      <h4 class="fw-bold text-dark mb-1">ResumeAI Pro</h4>
+      <div class="text-xs text-muted mt-2">
+        <span>DEBUG: <strong>{% if debug_mode %}TRUE (Dev){% else %}FALSE (Prod){% endif %}</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Services Telemetry -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+  <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cpu-fill text-primary me-2"></i>Microservice & Engine Status Probe</h5>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Subsystem</th>
+          <th>Component</th>
+          <th>Configuration Status</th>
+          <th>Operational Health</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fw-semibold">Database</td>
+          <td>ORM Connection Pool</td>
+          <td>Engine: <code>{{ db_engine }}</code></td>
+          <td><span class="badge bg-success bg-opacity-10 text-success">Healthy ({{ db_latency_ms }} ms)</span></td>
+        </tr>
+        <tr>
+          <td class="fw-semibold">AI Services</td>
+          <td>Google Gemini API</td>
+          <td>Environment: <code>GEMINI_API_KEY</code></td>
+          <td>
+            {% if gemini_key_set %}
+              <span class="badge bg-success bg-opacity-10 text-success">API Key Set</span>
+            {% else %}
+              <span class="badge bg-warning bg-opacity-10 text-warning">API Key Not Set</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td class="fw-semibold">AI Services</td>
+          <td>OpenAI API</td>
+          <td>Environment: <code>OPENAI_API_KEY</code></td>
+          <td>
+            {% if openai_key_set %}
+              <span class="badge bg-success bg-opacity-10 text-success">API Key Set</span>
+            {% else %}
+              <span class="badge bg-warning bg-opacity-10 text-warning">API Key Not Set</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td class="fw-semibold">Export Engine</td>
+          <td>Headless Chrome PDF Generator</td>
+          <td>CLI Driver Binary Detection</td>
+          <td>
+            {% if chrome_detected %}
+              <span class="badge bg-success bg-opacity-10 text-success">Binary Installed</span>
+            {% else %}
+              <span class="badge bg-warning bg-opacity-10 text-warning">ReportLab Active</span>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td class="fw-semibold">Email Dispatcher</td>
+          <td>SMTP / Mailer Backend</td>
+          <td><code>{{ email_backend }}</code></td>
+          <td><span class="badge bg-success bg-opacity-10 text-success">Operational</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

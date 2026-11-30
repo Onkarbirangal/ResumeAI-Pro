@@ -1,0 +1,43 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Job Matching Analytics – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Job Description Match Telemetry</h3>
+  <p class="text-muted small mb-0">Logs of candidate match calculations against external employer job descriptions.</p>
+</div>
+
+<div class="admin-table shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role / Company</th>
+          <th>Match Score</th>
+          <th>Skills Detected</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in matches %}
+        <tr>
+          <td class="fw-semibold text-dark">{{ m.job_description.user.email }}</td>
+          <td><strong>{{ m.job_description.title }}</strong> at {{ m.job_description.company }}</td>
+          <td>
+            <span class="badge {% if m.match_percentage >= 70 %}bg-success{% else %}bg-warning text-dark{% endif %}">
+              {{ m.match_percentage }}%
+            </span>
+          </td>
+          <td>{{ m.matched_skills|length }} matched, {{ m.missing_skills|length }} missing</td>
+          <td class="text-muted">{{ m.created_at|date:"M d, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No job matches run yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

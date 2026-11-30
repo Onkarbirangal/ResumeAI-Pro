@@ -1,0 +1,105 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Verify Extracted Information{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 900px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-2 rounded-pill small mb-2">
+          <i class="bi bi-check-circle me-1"></i> Parsed Successfully
+        </span>
+        <h3 class="fw-bold text-dark mb-0">Confirm Extracted Resume Data</h3>
+        <p class="text-muted small">Review and adjust the extracted fields before generating your new resume.</p>
+      </div>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-4 p-3 bg-light rounded-3 border">
+        <label class="form-label small fw-semibold text-dark">New Resume Title</label>
+        <input type="text" name="title" class="form-control" value="Imported - {{ record.original_file_name }}">
+      </div>
+
+      <h5 class="fw-bold text-dark mb-3">1. Personal Information</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Full Name</label>
+          <input type="text" name="full_name" class="form-control" value="{{ parsed.full_name }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Professional Title</label>
+          <input type="text" name="professional_title" class="form-control" value="{{ parsed.professional_title }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ parsed.email }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ parsed.phone }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Summary</label>
+          <textarea name="summary" class="form-control" rows="3">{{ parsed.summary }}</textarea>
+        </div>
+      </div>
+
+      <h5 class="fw-bold text-dark mb-3">2. Work Experience</h5>
+      <div class="p-3 border rounded-3 bg-light mb-4">
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Job Title</label>
+            <input type="text" name="exp_title" class="form-control form-control-sm" value="{{ parsed.exp_title }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Company</label>
+            <input type="text" name="exp_company" class="form-control form-control-sm" value="{{ parsed.exp_company }}">
+          </div>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold">Responsibilities</label>
+          <textarea name="exp_responsibilities" class="form-control form-control-sm" rows="3">{{ parsed.exp_responsibilities }}</textarea>
+        </div>
+      </div>
+
+      <h5 class="fw-bold text-dark mb-3">3. Education</h5>
+      <div class="p-3 border rounded-3 bg-light mb-4">
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Degree</label>
+            <input type="text" name="edu_degree" class="form-control form-control-sm" value="{{ parsed.edu_degree }}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Institution</label>
+            <input type="text" name="edu_institution" class="form-control form-control-sm" value="{{ parsed.edu_institution }}">
+          </div>
+        </div>
+      </div>
+
+      <h5 class="fw-bold text-dark mb-3">4. Skills (Comma Separated)</h5>
+      <div class="mb-4">
+        <input type="text" name="skills" class="form-control" value="{{ parsed.skills }}">
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small fw-semibold text-dark">Select Resume Template Layout</label>
+        <select name="template_code" class="form-select">
+          {% for t in templates %}
+            <option value="{{ t.code }}">{{ t.name }} ({{ t.category.name }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
+        <a href="{% url 'resume_import:index' %}" class="btn btn-light border">Cancel</a>
+        <button type="submit" class="btn btn-primary-gradient px-4 py-2 fw-bold">
+          <i class="bi bi-check2-circle me-1"></i> Save and Open in Editor
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

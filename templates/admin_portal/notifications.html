@@ -1,0 +1,70 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}System Notifications – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Administrative Alerts & Broadcasts</h3>
+  <p class="text-muted small mb-0">Broadcast system announcements to active users and monitor recent alerts.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-megaphone text-primary me-2"></i>Send Platform Broadcast</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Announcement Title</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. New ATS Templates Released" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Message Body</label>
+          <textarea name="message" class="form-control" rows="4" placeholder="Write the notification message sent to active user dashboards..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4F46E5; border:none;">
+          <i class="bi bi-send me-1"></i> Broadcast to Active Users
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h6 class="fw-bold text-dark mb-0">Recent Platform Notifications</h6>
+        <span class="badge bg-success bg-opacity-10 text-success">Database Feed</span>
+      </div>
+      {% if recent_notifications %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Recipient</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Sent</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for n in recent_notifications %}
+              <tr>
+                <td class="text-muted">{{ n.user.email }}</td>
+                <td class="fw-semibold text-dark">{{ n.title }}</td>
+                <td>{% if n.is_read %}<span class="badge bg-light text-muted border">Read</span>{% else %}<span class="badge bg-primary">Unread</span>{% endif %}</td>
+                <td class="text-muted">{{ n.created_at|timesince }} ago</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="p-4 bg-light rounded-3 text-center text-muted small">
+          <i class="bi bi-bell-slash fs-3 d-block mb-2 text-secondary"></i>
+          No notifications delivered yet. Use the form on the left to send an announcement.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

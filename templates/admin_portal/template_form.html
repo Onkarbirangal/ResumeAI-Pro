@@ -1,0 +1,105 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}
+  {% if is_create %}Register New Template{% else %}Edit Template: {{ template.name }}{% endif %} – ResumeAI Pro Admin
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'admin_portal:templates' %}" class="small text-muted text-decoration-none mb-1 d-inline-block">&larr; Back to Templates</a>
+  <h3 class="fw-bold text-dark mb-1">
+    {% if is_create %}Add New Resume Template{% else %}Edit Template: {{ template.name }}{% endif %}
+  </h3>
+  <p class="text-muted small mb-0">Configure design engine metadata, category classification, and ATS optimization.</p>
+</div>
+
+<form method="post" class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+  {% csrf_token %}
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Template Display Name</label>
+      <input type="text" name="name" class="form-control" value="{% if not is_create %}{{ template.name }}{% endif %}" placeholder="e.g. Modern Executive" required>
+    </div>
+
+    {% if is_create %}
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Template System Code</label>
+      <input type="text" name="code" class="form-control" placeholder="e.g. modern_executive" required>
+      <div class="form-text text-xs text-muted">Must correspond to template render identifier.</div>
+    </div>
+    {% else %}
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Template Code</label>
+      <input type="text" class="form-control bg-light" value="{{ template.code }}" readonly>
+      <div class="form-text text-xs text-muted">System code is immutable to preserve resume links.</div>
+    </div>
+    {% endif %}
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Category</label>
+      <select name="category" class="form-select" required>
+        {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if not is_create and template.category.id == cat.id %}selected{% endif %}>
+            {{ cat.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Layout Architecture</label>
+      <select name="layout_type" class="form-select">
+        <option value="single_column" {% if not is_create and template.layout_type == 'single_column' %}selected{% endif %}>Single Column</option>
+        <option value="two_column" {% if not is_create and template.layout_type == 'two_column' %}selected{% endif %}>Two Column</option>
+        <option value="sidebar" {% if not is_create and template.layout_type == 'sidebar' %}selected{% endif %}>Sidebar Left</option>
+        <option value="minimal" {% if not is_create and template.layout_type == 'minimal' %}selected{% endif %}>Minimal Grid</option>
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Default Primary Color</label>
+      <div class="input-group">
+        <input type="color" class="form-control form-control-color" id="primaryColorPicker" value="{% if not is_create %}{{ template.default_primary_color }}{% else %}#4F46E5{% endif %}" onchange="document.getElementById('primaryColorText').value=this.value">
+        <input type="text" name="primary_color" id="primaryColorText" class="form-control font-monospace" value="{% if not is_create %}{{ template.default_primary_color }}{% else %}#4F46E5{% endif %}">
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Default Accent Color</label>
+      <div class="input-group">
+        <input type="color" class="form-control form-control-color" id="accentColorPicker" value="{% if not is_create %}{{ template.default_accent_color }}{% else %}#10B981{% endif %}" onchange="document.getElementById('accentColorText').value=this.value">
+        <input type="text" name="accent_color" id="accentColorText" class="form-control font-monospace" value="{% if not is_create %}{{ template.default_accent_color }}{% else %}#10B981{% endif %}">
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="form-check form-switch p-3 border rounded-3 bg-light">
+        <input class="form-check-input ms-0 me-2" type="checkbox" name="is_premium" id="is_premium" {% if not is_create and template.is_premium %}checked{% endif %}>
+        <label class="form-check-label fw-semibold small" for="is_premium">PRO / Premium Tier</label>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check form-switch p-3 border rounded-3 bg-light">
+        <input class="form-check-input ms-0 me-2" type="checkbox" name="ats_optimized" id="ats_optimized" {% if not is_create and template.ats_optimized %}checked{% endif %}>
+        <label class="form-check-label fw-semibold small" for="ats_optimized">ATS 100% Optimized</label>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="form-check form-switch p-3 border rounded-3 bg-light">
+        <input class="form-check-input ms-0 me-2" type="checkbox" name="is_active" id="is_active" {% if is_create or template.is_active %}checked{% endif %}>
+        <label class="form-check-label fw-semibold small" for="is_active">Published in Gallery</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-top pt-3 d-flex justify-content-end gap-2">
+    <a href="{% url 'admin_portal:templates' %}" class="btn btn-light border px-4">Cancel</a>
+    <button type="submit" class="btn btn-primary px-4 fw-semibold" style="background:#4F46E5; border:none;">
+      {% if is_create %}Register Template{% else %}Save Template Changes{% endif %}
+    </button>
+  </div>
+</form>
+{% endblock %}

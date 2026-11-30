@@ -1,0 +1,244 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Quick Onboarding Wizard{% endblock %}
+
+{% block content %}
+<div class="container py-3" style="max-width: 960px;">
+  <div class="card border-0 shadow-sm rounded-4 p-3 p-md-5 bg-white">
+    <!-- Wizard Header -->
+    <div class="text-center mb-4">
+      <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+        <i class="bi bi-magic me-1"></i> Personalized AI Setup
+      </span>
+      <h2 class="fw-bold text-dark mb-2">Tailor ResumeAI Pro to Your Goals</h2>
+      <p class="text-muted small mb-0" style="max-width: 600px; margin: 0 auto;">
+        Tell us a few quick details so our AI can optimize your resume templates, bullet points, and ATS scoring.
+      </p>
+    </div>
+
+    <!-- Onboarding Form -->
+    <form method="post" id="onboardingForm">
+      {% csrf_token %}
+
+      <!-- Step 1: Career Level (Priority Fix: Non-overlapping responsive cards) -->
+      <div class="mb-5 pb-2">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 13px;">1</span>
+          <h5 class="fw-bold text-dark mb-0">What is your current career level?</h5>
+        </div>
+
+        <div class="career-option-grid">
+          <!-- 1. Student -->
+          <div>
+            <input type="radio" class="btn-check" name="career_level" id="level_student" value="student" autocomplete="off">
+            <label class="career-option" for="level_student">
+              <div class="career-option-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-mortarboard"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Student</div>
+                <div class="career-option-description">Enrolled in college, university, or bootcamps</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+
+          <!-- 2. Fresher / Graduate -->
+          <div>
+            <input type="radio" class="btn-check" name="career_level" id="level_fresher" value="fresher" checked autocomplete="off">
+            <label class="career-option" for="level_fresher">
+              <div class="career-option-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-person-badge"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Fresher / Graduate</div>
+                <div class="career-option-description">0–1 year experience, seeking entry-level jobs</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+
+          <!-- 3. Internship Seeker -->
+          <div>
+            <input type="radio" class="btn-check" name="career_level" id="level_intern" value="internship" autocomplete="off">
+            <label class="career-option" for="level_intern">
+              <div class="career-option-icon bg-warning bg-opacity-10 text-warning">
+                <i class="bi bi-lightning-charge"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Internship Seeker</div>
+                <div class="career-option-description">Looking for co-op, summer, or seasonal internships</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+
+          <!-- 4. Experienced (1–5 Years) -->
+          <div>
+            <input type="radio" class="btn-check" name="career_level" id="level_exp" value="experienced" autocomplete="off">
+            <label class="career-option" for="level_exp">
+              <div class="career-option-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-briefcase"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Experienced (1–5 Years)</div>
+                <div class="career-option-description">Mid-level specialist with professional industry track record</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+
+          <!-- 5. Senior / Executive (5+ Years) -->
+          <div>
+            <input type="radio" class="btn-check" name="career_level" id="level_senior" value="senior" autocomplete="off">
+            <label class="career-option" for="level_senior">
+              <div class="career-option-icon bg-danger bg-opacity-10 text-danger">
+                <i class="bi bi-award"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Senior / Executive (5+ Years)</div>
+                <div class="career-option-description">Tech lead, manager, architect, director, or executive</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Target Job Role -->
+      <div class="mb-5 pb-2">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 13px;">2</span>
+          <h5 class="fw-bold text-dark mb-0">What is your target career role?</h5>
+        </div>
+        <div class="row g-2">
+          <div class="col-12 col-md-8">
+            <select class="form-select" name="target_role" id="targetRoleSelect">
+              <option value="python_dev">Python Developer</option>
+              <option value="django_dev">Django Developer</option>
+              <option value="fullstack_dev" selected>Full Stack Developer</option>
+              <option value="software_eng">Software Engineer</option>
+              <option value="java_dev">Java Developer</option>
+              <option value="data_analyst">Data Analyst</option>
+              <option value="data_scientist">Data Scientist</option>
+              <option value="frontend_dev">Frontend Developer</option>
+              <option value="backend_dev">Backend Developer</option>
+              <option value="ai_ml_eng">AI/ML Engineer</option>
+              <option value="devops_eng">DevOps Engineer</option>
+              <option value="ui_ux_designer">UI/UX Designer</option>
+              <option value="product_manager">Product Manager</option>
+              <option value="other">Other Domain Specialist</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-text">We use your target role to generate optimized job matching suggestions and tailored summaries.</div>
+      </div>
+
+      <!-- Step 3: Goal Selection -->
+      <div class="mb-5 pb-2">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 13px;">3</span>
+          <h5 class="fw-bold text-dark mb-0">What is your primary objective today?</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="goal" id="goal1" value="create_first" checked autocomplete="off">
+            <label class="career-option" for="goal1">
+              <div class="career-option-icon bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-file-earmark-plus"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Create New Resume</div>
+                <div class="career-option-description">Build a fresh professional resume from scratch with AI</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="goal" id="goal2" value="improve_existing" autocomplete="off">
+            <label class="career-option" for="goal2">
+              <div class="career-option-icon bg-success bg-opacity-10 text-success">
+                <i class="bi bi-stars"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Upgrade Existing Resume</div>
+                <div class="career-option-description">Enhance bullet points, quantifiable metrics, and formatting</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="goal" id="goal3" value="apply_job" autocomplete="off">
+            <label class="career-option" for="goal3">
+              <div class="career-option-icon bg-info bg-opacity-10 text-info">
+                <i class="bi bi-crosshair"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Job Match & Tailor</div>
+                <div class="career-option-description">Tailor a resume directly against a job description</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+          <div class="col-12 col-md-6">
+            <input type="radio" class="btn-check" name="goal" id="goal4" value="internship" autocomplete="off">
+            <label class="career-option" for="goal4">
+              <div class="career-option-icon bg-warning bg-opacity-10 text-warning">
+                <i class="bi bi-mortarboard-fill"></i>
+              </div>
+              <div class="career-option-content">
+                <div class="career-option-title">Campus & Placement</div>
+                <div class="career-option-description">Build an academic, internship, or college graduate CV</div>
+              </div>
+              <div class="career-option-radio"></div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4: Pick Starting Template -->
+      <div class="mb-5">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 26px; height: 26px; font-size: 13px;">4</span>
+          <h5 class="fw-bold text-dark mb-0">Pick your starting template (You can change this anytime)</h5>
+        </div>
+        <div class="template-select-grid">
+          {% for t in templates|slice:":6" %}
+          <div>
+            <input type="radio" class="btn-check" name="template_code" id="tmpl_{{ t.code }}" value="{{ t.code }}" {% if forloop.first %}checked{% endif %} autocomplete="off">
+            <label class="template-select-card" for="tmpl_{{ t.code }}">
+              <div class="p-3 text-center" style="background: #F8FAFC; border-top: 3px solid {{ t.default_primary_color }}; height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <div class="fw-bold small text-dark mb-1 text-truncate w-100">{{ t.name }}</div>
+                <div class="text-xs text-muted mb-1">{{ t.category.name }}</div>
+                {% if t.ats_optimized %}
+                  <span class="badge bg-success bg-opacity-10 text-success text-xs"><i class="bi bi-shield-check me-1"></i>ATS 100</span>
+                {% endif %}
+              </div>
+              <div class="p-2 border-top bg-white d-flex justify-content-between align-items-center">
+                <span class="text-xs fw-semibold text-truncate">{{ t.get_layout_type_display }}</span>
+                {% if t.is_premium %}
+                  <span class="badge bg-warning text-dark text-xs">PRO</span>
+                {% else %}
+                  <span class="badge bg-light text-muted border text-xs">FREE</span>
+                {% endif %}
+              </div>
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Form Actions (Responsive Wrapping & Safe-touch targets) -->
+      <div class="d-flex flex-column-reverse flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3 pt-3 border-top">
+        <button type="submit" name="action" value="skip" class="btn btn-link text-muted text-decoration-none py-2 text-center text-sm-start">
+          <i class="bi bi-chevron-double-right me-1"></i> Skip for now
+        </button>
+        <button type="submit" name="action" value="complete" class="btn btn-primary-gradient px-4 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-2">
+          <span>Start Building My Resume</span>
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

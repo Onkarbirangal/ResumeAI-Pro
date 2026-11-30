@@ -1,0 +1,156 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}AI Provider Settings – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">AI Provider & Smart Engine Management</h3>
+  <p class="text-muted small mb-0">Select system default AI models, configure parameters, and verify API connectivity.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Google Gemini API Card -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white h-100">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-circle">
+            <i class="bi bi-robot fs-2"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">Google Gemini API</h5>
+            {% if gemini_cfg.is_default %}
+              <span class="badge bg-success bg-opacity-10 text-success">System Default Provider</span>
+            {% else %}
+              <span class="badge bg-light text-secondary border">Secondary Provider</span>
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="testConnection('gemini', 'gemini-status')">
+            <i class="bi bi-broadcast me-1"></i> Test Connection
+          </button>
+        </div>
+      </div>
+
+      <div id="gemini-status" class="mb-3 d-none"></div>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="provider_name" value="gemini">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Model Name</label>
+          <input type="text" name="model_name" class="form-control" value="{{ gemini_cfg.model_name|default:'gemini-1.5-flash' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Environment Key Reference</label>
+          <div class="p-2 bg-light border rounded small d-flex justify-content-between align-items-center">
+            <span>Env: <code>GEMINI_API_KEY</code></span>
+            {% if gemini_has_key %}
+              <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill me-1"></i> Key Configured</span>
+            {% else %}
+              <span class="badge bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle-fill me-1"></i> Missing Key</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" name="is_default" id="gemini_default" {% if gemini_cfg.is_default %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="gemini_default">Set as System Default Provider</label>
+        </div>
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" name="is_active" id="gemini_active" {% if gemini_cfg.is_active %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="gemini_active">Enable Provider</label>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4F46E5; border:none;">
+          Save Gemini Configuration
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OpenAI API Card -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white h-100">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="p-3 bg-purple bg-opacity-10 text-purple rounded-circle" style="color:#7C3AED; background:rgba(124, 58, 237, 0.1);">
+            <i class="bi bi-cpu fs-2"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold text-dark mb-0">OpenAI API</h5>
+            {% if openai_cfg.is_default %}
+              <span class="badge bg-success bg-opacity-10 text-success">System Default Provider</span>
+            {% else %}
+              <span class="badge bg-secondary bg-opacity-10 text-secondary">Alternative Provider</span>
+            {% endif %}
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" onclick="testConnection('openai', 'openai-status')">
+            <i class="bi bi-broadcast me-1"></i> Test Connection
+          </button>
+        </div>
+      </div>
+
+      <div id="openai-status" class="mb-3 d-none"></div>
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="provider_name" value="openai">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Model Name</label>
+          <input type="text" name="model_name" class="form-control" value="{{ openai_cfg.model_name|default:'gpt-4o-mini' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Environment Key Reference</label>
+          <div class="p-2 bg-light border rounded small d-flex justify-content-between align-items-center">
+            <span>Env: <code>OPENAI_API_KEY</code></span>
+            {% if openai_has_key %}
+              <span class="badge bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill me-1"></i> Key Configured</span>
+            {% else %}
+              <span class="badge bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle-fill me-1"></i> Missing Key</span>
+            {% endif %}
+          </div>
+        </div>
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" name="is_default" id="openai_default" {% if openai_cfg.is_default %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="openai_default">Set as System Default Provider</label>
+        </div>
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" name="is_active" id="openai_active" {% if openai_cfg.is_active %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="openai_active">Enable Provider</label>
+        </div>
+        <button type="submit" class="btn btn-secondary w-100 fw-semibold">
+          Save OpenAI Configuration
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function testConnection(provider, targetId) {
+  const target = document.getElementById(targetId);
+  target.className = 'alert alert-info py-2 small d-flex align-items-center gap-2';
+  target.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Testing connection to ' + provider + '...';
+
+  fetch("{% url 'admin_portal:ai_test_connection' %}?provider=" + provider)
+    .then(r => r.json())
+    .then(data => {
+      if (data.status === 'ok') {
+        target.className = 'alert alert-success py-2 small';
+        target.innerHTML = '<strong>' + data.provider + ' Connected!</strong> Latency: ' + data.latency_ms + 'ms. ' + data.message;
+      } else {
+        target.className = 'alert alert-danger py-2 small';
+        target.innerHTML = '<strong>Connection Error:</strong> ' + data.message;
+      }
+    })
+    .catch(err => {
+      target.className = 'alert alert-danger py-2 small';
+      target.innerHTML = 'Connection failed: ' + err;
+    });
+}
+</script>
+{% endblock %}

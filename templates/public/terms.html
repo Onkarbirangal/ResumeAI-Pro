@@ -1,0 +1,21 @@
+{% extends 'base_public.html' %}
+
+{% block title %}Terms of Service – ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-w-800 mx-auto">
+    <h1 class="fw-bold text-dark mb-4">{{ page.title|default:'Terms of Service' }}</h1>
+    <div class="text-secondary lh-lg">
+      {% if page.content %}
+        {{ page.content|safe }}
+      {% else %}
+        <h4>1. Acceptance of Terms</h4>
+        <p>By using ResumeAI Pro, you agree to comply with our Terms of Service. You are solely responsible for ensuring that all credentials, employment history, and claims in your generated documents are accurate.</p>
+        <h4>2. Service Disclaimer</h4>
+        <p>Our ATS scoring algorithms and AI writing suggestions are provided for advisory assistance. Hiring decisions are made entirely by external employer organizations.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

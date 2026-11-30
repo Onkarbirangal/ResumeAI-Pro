@@ -1,0 +1,32 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Security Settings – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Security & Access Control Settings</h3>
+  <p class="text-muted small mb-0">Platform perimeter security, CSRF protection, and role authorization parameters.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-w-800">
+  <h5 class="fw-bold text-dark mb-3">Active Perimeter Safeguards</h5>
+  <ul class="list-group list-group-flush small mb-4">
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Django CSRF Middleware & Token Verification</span>
+      <span class="badge bg-success">Active</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Separate Admin URL Isolation (<code>/admin-portal/</code>)</span>
+      <span class="badge bg-success">Enforced</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Immutable Audit Logging</span>
+      <span class="badge bg-success">Active</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>Secure Document Download Row-Level Authorization</span>
+      <span class="badge bg-success">Enforced</span>
+    </li>
+  </ul>
+</div>
+{% endblock %}

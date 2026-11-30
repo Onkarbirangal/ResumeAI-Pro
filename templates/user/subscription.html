@@ -1,0 +1,47 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Subscription Management{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 800px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 mb-4">
+      <div>
+        <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2 rounded-pill small mb-2">
+          Active Subscription
+        </span>
+        <h3 class="fw-bold text-dark mb-0">{{ subscription.plan.name }}</h3>
+        <p class="text-muted small">Status: <strong>{{ subscription.get_status_display }}</strong></p>
+      </div>
+      <a href="{% url 'subscriptions:plans' %}" class="btn btn-outline-primary btn-sm fw-semibold">
+        Change Plan
+      </a>
+    </div>
+
+    <div class="row g-3 p-3 bg-light rounded-3 border mb-4">
+      <div class="col-md-4">
+        <div class="small text-muted">Monthly Price:</div>
+        <div class="fs-5 fw-bold text-dark">${{ subscription.plan.price_monthly }}/mo</div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">AI Credits Balance:</div>
+        <div class="fs-5 fw-bold text-primary">{{ subscription.ai_credits_balance }} Credits</div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">Next Renewal:</div>
+        <div class="fs-5 fw-bold text-dark">Auto-renew active</div>
+      </div>
+    </div>
+
+    {% if subscription.plan.plan_type != 'free' and subscription.status == 'active' %}
+    <form method="post" onsubmit="return confirm('Are you sure you want to cancel your active plan?');">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="cancel">
+      <button type="submit" class="btn btn-outline-danger btn-sm">
+        Cancel Subscription
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

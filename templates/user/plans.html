@@ -1,0 +1,55 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Subscription Plans{% endblock %}
+
+{% block content %}
+<div class="text-center max-w-700 mx-auto mb-5">
+  <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold small mb-2">
+    Flexible Upgrades
+  </span>
+  <h2 class="fw-bold text-dark">Upgrade Your Resume Power</h2>
+  <p class="text-muted lead">Unlock all 60+ resume templates, unlimited AI requests, and Word (.docx) exports.</p>
+</div>
+
+<div class="row g-4 justify-content-center align-items-stretch mb-5">
+  {% for plan in plans %}
+  <div class="col-lg-4 col-md-6">
+    <div class="pricing-card h-100 d-flex flex-column {% if plan.plan_type == 'pro' %}popular{% endif %}">
+      {% if plan.plan_type == 'pro' %}
+        <div class="pricing-popular-pill">Most Popular</div>
+      {% endif %}
+
+      <div class="mb-4">
+        <h4 class="fw-bold text-dark mb-1">{{ plan.name }}</h4>
+        <p class="text-muted small">{{ plan.description }}</p>
+        <div class="d-flex align-items-baseline gap-1 mt-3">
+          <span class="display-5 fw-bold text-dark">${{ plan.price_monthly }}</span>
+          <span class="text-muted">/ month</span>
+        </div>
+      </div>
+
+      <hr class="my-2 border-secondary border-opacity-25">
+
+      <ul class="list-unstyled my-4 small flex-grow-1">
+        {% for feat in plan.features_list %}
+          <li class="mb-2 d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <span class="text-dark">{{ feat }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <div class="mt-auto">
+        {% if user_sub.plan == plan %}
+          <button class="btn btn-outline-secondary w-100 py-2 fw-semibold" disabled>Current Active Plan</button>
+        {% else %}
+          <a href="{% url 'payments:checkout' plan_id=plan.id %}" class="btn {% if plan.plan_type == 'pro' %}btn-primary-gradient{% else %}btn-outline-primary-custom{% endif %} w-100 py-2 fw-bold">
+            {% if plan.price_monthly == 0 %}Select Free Tier{% else %}Upgrade to {{ plan.name }}{% endif %}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

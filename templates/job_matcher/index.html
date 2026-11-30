@@ -1,0 +1,82 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Job Description Matcher{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">AI Job Description Matcher</h3>
+    <p class="text-muted small mb-0">Compare your resume against any employer job description to pinpoint skill gaps and optimize keyword alignment.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-briefcase text-primary me-2"></i>Analyze Match Against a Job Opening</h5>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-dark">Select Your Resume</label>
+          <select name="resume_id" class="form-select" required>
+            {% for r in resumes %}
+              <option value="{{ r.id }}">{{ r.title }} ({{ r.template.name|default:'Modern' }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-dark">Job Title / Role</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Senior Backend Engineer" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-dark">Target Company Name</label>
+            <input type="text" name="company" class="form-control" placeholder="e.g. Stripe, Netflix, Startup">
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-dark">Paste Full Job Description</label>
+          <textarea name="description_text" class="form-control" rows="8" placeholder="Paste the job requirements, responsibilities, and qualifications here..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary-gradient w-100 py-2 fw-bold">
+          <i class="bi bi-crosshair me-1"></i> Calculate Match & Identify Gaps
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <!-- Card: How it works -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+      <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-2"></i>How It Works</h6>
+      <p class="text-secondary small lh-base mb-0">
+        Our AI extracts required hard skills, soft competencies, and experience qualifications from the job posting, cross-checks them against your resume, and tells you exactly what to add to secure an interview.
+      </p>
+    </div>
+
+    <!-- Recent Matches List -->
+    {% if recent_matches %}
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2"></i>Recent Match Reports</h6>
+      <div class="d-flex flex-column gap-2">
+        {% for m in recent_matches %}
+        <div class="p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold small text-dark">{{ m.job_description.title }}</div>
+            <div class="text-xs text-muted">{{ m.job_description.company }} • {{ m.created_at|timesince }} ago</div>
+          </div>
+          <a href="{% url 'job_matcher:detail' match_id=m.id %}" class="btn btn-xs btn-outline-primary fw-bold">
+            {{ m.match_percentage }}% Match &rarr;
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

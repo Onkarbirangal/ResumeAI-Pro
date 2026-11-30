@@ -1,0 +1,34 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}General Settings – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">General Platform Settings</h3>
+  <p class="text-muted small mb-0">Global site configuration, company branding, and contact coordinates.</p>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white max-w-800">
+  <h5 class="fw-bold text-dark mb-3">Platform Identity</h5>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Platform Name</label>
+      <input type="text" class="form-control" value="ResumeAI Pro" readonly>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Tagline</label>
+      <input type="text" class="form-control" value="Build Your Future. Create Your Perfect Resume with AI." readonly>
+    </div>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Support Email</label>
+      <input type="text" class="form-control" value="support@resumeaipro.com" readonly>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small fw-semibold">Platform Version</label>
+      <input type="text" class="form-control" value="2.0 Enterprise Release" readonly>
+    </div>
+  </div>
+</div>
+{% endblock %}

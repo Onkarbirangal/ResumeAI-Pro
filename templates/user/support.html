@@ -1,0 +1,71 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Help & Support{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">Help & Support Desk</h3>
+    <p class="text-muted small mb-0">Get assistance, browse answers, or submit a support ticket to our team.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'support:create_ticket' %}" class="btn btn-primary-gradient fw-bold">
+      <i class="bi bi-plus-lg me-1"></i> Open Support Ticket
+    </a>
+    <a href="{% url 'support:tickets' %}" class="btn btn-outline-primary fw-semibold">
+      <i class="bi bi-ticket-detailed me-1"></i> View My Tickets
+    </a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+      <h5 class="fw-bold text-dark mb-3"><i class="bi bi-question-circle text-primary me-2"></i>Frequently Asked Questions</h5>
+      <div class="accordion" id="supportFaqAccordion">
+        {% for faq in faqs %}
+        <div class="accordion-item border-0 border-bottom">
+          <h2 class="accordion-header" id="faqH{{ faq.id }}">
+            <button class="accordion-button fw-bold text-dark {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faqC{{ faq.id }}">
+              {{ faq.question }}
+            </button>
+          </h2>
+          <div id="faqC{{ faq.id }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#supportFaqAccordion">
+            <div class="accordion-body text-secondary small lh-lg">
+              {{ faq.answer }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Feedback Box -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+      <h6 class="fw-bold text-dark mb-2"><i class="bi bi-star-fill text-warning me-2"></i>Share Your Feedback</h6>
+      <p class="text-muted text-xs mb-3">Help us improve ResumeAI Pro with your experience notes.</p>
+      <form method="post" action="{% url 'support:feedback' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Rating</label>
+          <select name="rating" class="form-select form-select-sm">
+            <option value="5" selected>5 Stars - Fantastic</option>
+            <option value="4">4 Stars - Very Good</option>
+            <option value="3">3 Stars - Average</option>
+            <option value="2">2 Stars - Needs Improvement</option>
+            <option value="1">1 Star - Poor</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <textarea name="message" class="form-control form-control-sm" rows="3" placeholder="Tell us what you liked or how we can improve..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-semibold">
+          Submit Feedback
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

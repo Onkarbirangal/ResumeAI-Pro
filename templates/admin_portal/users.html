@@ -1,0 +1,125 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}User Management – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold text-dark mb-1">User Management</h3>
+    <p class="text-muted small mb-0">Search user accounts, inspect plan entitlements, and manage suspension status.</p>
+  </div>
+  <a href="{% url 'admin_portal:users_export' %}" class="btn btn-outline-secondary btn-sm fw-semibold shadow-sm">
+    <i class="bi bi-download me-1"></i> Export Users CSV
+  </a>
+</div>
+
+<!-- Search & Filtering Bar -->
+<div class="card border-0 shadow-sm rounded-4 p-3 bg-white mb-4">
+  <form method="get" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by name, email, or username..." value="{{ query }}">
+      </div>
+    </div>
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Statuses</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+        <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspended</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="plan" class="form-select">
+        <option value="all" {% if plan_filter == 'all' %}selected{% endif %}>All Plans</option>
+        <option value="free" {% if plan_filter == 'free' %}selected{% endif %}>Free Tier</option>
+        <option value="pro" {% if plan_filter == 'pro' %}selected{% endif %}>Pro / Premium</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="sort" class="form-select">
+        <option value="-date_joined" {% if sort_by == '-date_joined' %}selected{% endif %}>Newest First</option>
+        <option value="date_joined" {% if sort_by == 'date_joined' %}selected{% endif %}>Oldest First</option>
+        <option value="username" {% if sort_by == 'username' %}selected{% endif %}>Username (A-Z)</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-primary w-100 fw-semibold" style="background:#4F46E5; border:none;">Filter</button>
+    </div>
+  </form>
+</div>
+
+<!-- Users Table -->
+<div class="admin-table shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>User ID</th>
+          <th>Name / Email</th>
+          <th>Registered Date</th>
+          <th>Plan</th>
+          <th>Status</th>
+          <th>Resumes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="text-muted fw-bold">#{{ u.id }}</td>
+          <td>
+            <div class="fw-bold text-dark">{{ u.first_name }} {{ u.last_name }}</div>
+            <div class="text-xs text-muted">{{ u.email }}</div>
+          </td>
+          <td class="text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+          <td>
+            <span class="badge {% if u.subscription.plan.plan_type == 'pro' %}bg-primary{% else %}bg-light text-dark border{% endif %}">
+              {{ u.subscription.plan.name|default:'Free' }}
+            </span>
+          </td>
+          <td>
+            {% if u.profile.is_suspended %}
+              <span class="badge bg-danger">Suspended</span>
+            {% else %}
+              <span class="badge bg-success">Active</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge bg-light text-dark border">{{ u.resumes.count }}</span>
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'admin_portal:user_detail' user_id=u.id %}" class="btn btn-xs btn-outline-primary" title="View details">
+                <i class="bi bi-eye"></i> Details
+              </a>
+              {% if not u.is_superuser %}
+              <a href="{% url 'admin_portal:toggle_user_status' user_id=u.id %}" class="btn btn-xs {% if u.profile.is_suspended %}btn-success{% else %}btn-outline-danger{% endif %}" onclick="return confirm('Change user suspension status?');">
+                {% if u.profile.is_suspended %}Restore{% else %}Suspend{% endif %}
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-4 text-muted">No user accounts found matching query.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="User pagination" class="mt-4">
+  <ul class="pagination pagination-sm justify-content-center">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}&status={{ status_filter }}&plan={{ plan_filter }}&sort={{ sort_by }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}&status={{ status_filter }}&plan={{ plan_filter }}&sort={{ sort_by }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

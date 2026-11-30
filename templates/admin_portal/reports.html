@@ -1,0 +1,56 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Reports & Exports – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold text-dark mb-1">Reports & Analytics Data Export</h3>
+  <p class="text-muted small mb-0">Generate real-time CSV exports for platform users, resume inventory, AI tokens, and revenue reconciliation.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-3 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column">
+      <i class="bi bi-people text-primary fs-2 mb-2"></i>
+      <h5 class="fw-bold text-dark">User Accounts</h5>
+      <p class="text-muted small flex-grow-1">Export full database of registered candidates with join timestamps, plans, and active status.</p>
+      <a href="{% url 'admin_portal:reports' %}?export=users_csv" class="btn btn-outline-primary btn-sm fw-semibold w-100">
+        <i class="bi bi-download me-1"></i> Download Users CSV
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column">
+      <i class="bi bi-file-earmark-text text-info fs-2 mb-2"></i>
+      <h5 class="fw-bold text-dark">Resume Inventory</h5>
+      <p class="text-muted small flex-grow-1">Export metadata summary of all candidate resumes, selected templates, and completion percentages.</p>
+      <a href="{% url 'admin_portal:reports' %}?export=resumes_csv" class="btn btn-outline-info btn-sm fw-semibold w-100">
+        <i class="bi bi-download me-1"></i> Download Resumes CSV
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column">
+      <i class="bi bi-cash-coin text-success fs-2 mb-2"></i>
+      <h5 class="fw-bold text-dark">Revenue & Payments</h5>
+      <p class="text-muted small flex-grow-1">Export transaction history with payment IDs, subscription plans, amounts, and dates.</p>
+      <a href="{% url 'admin_portal:reports' %}?export=payments_csv" class="btn btn-outline-success btn-sm fw-semibold w-100">
+        <i class="bi bi-download me-1"></i> Download Payments CSV
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column">
+      <i class="bi bi-robot text-purple fs-2 mb-2" style="color:#7C3AED;"></i>
+      <h5 class="fw-bold text-dark">AI Usage & Tokens</h5>
+      <p class="text-muted small flex-grow-1">Export AI request history logs including model provider, prompt tokens, completion tokens, and outcome.</p>
+      <a href="{% url 'admin_portal:reports' %}?export=ai_csv" class="btn btn-outline-secondary btn-sm fw-semibold w-100">
+        <i class="bi bi-download me-1"></i> Download AI Logs CSV
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

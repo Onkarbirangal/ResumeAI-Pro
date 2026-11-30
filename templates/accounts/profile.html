@@ -1,0 +1,261 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}My Profile & Account Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <!-- User Overview Card -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white mb-4">
+      <div class="position-relative d-inline-block mx-auto mb-3">
+        {% if profile.profile_picture %}
+          <img src="{{ profile.profile_picture.url }}" class="rounded-circle border" style="width: 100px; height: 100px; object-fit: cover;">
+        {% else %}
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto" style="width: 90px; height: 90px; font-size: 2.2rem; font-weight: 700;">
+            {{ user.first_name|default:user.username|slice:":1"|upper }}
+          </div>
+        {% endif %}
+      </div>
+
+      <h5 class="fw-bold text-dark mb-1">{{ profile.display_name }}</h5>
+      <p class="text-muted small mb-2">{{ user.email }}</p>
+      
+      <div class="d-flex justify-content-center gap-2 mb-3">
+        <span class="badge bg-primary bg-opacity-10 text-primary">{{ profile.get_career_level_display }}</span>
+        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ profile.get_target_role_display }}</span>
+      </div>
+
+      <div class="p-3 bg-light rounded-3 text-start small">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Subscription:</span>
+          <strong>{{ user.subscription.plan.name|default:'Free' }}</strong>
+        </div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">AI Credits:</span>
+          <strong>{{ user.subscription.ai_credits_balance }}</strong>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Member Since:</span>
+          <strong>{{ user.date_joined|date:"M Y" }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Navigation Pill List -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <div class="nav flex-column nav-pills" id="profileTab" role="tablist">
+        <button class="nav-link text-start active fw-semibold" id="tab-profile-btn" data-bs-toggle="pill" data-bs-target="#tab-profile" type="button">
+          <i class="bi bi-person me-2"></i> Personal Details
+        </button>
+        <button class="nav-link text-start fw-semibold" id="tab-password-btn" data-bs-toggle="pill" data-bs-target="#tab-password" type="button">
+          <i class="bi bi-key me-2"></i> Change Password
+        </button>
+        <button class="nav-link text-start fw-semibold" id="tab-notifications-btn" data-bs-toggle="pill" data-bs-target="#tab-notifications" type="button">
+          <i class="bi bi-bell me-2"></i> Notification Settings
+        </button>
+        <button class="nav-link text-start text-danger fw-semibold" id="tab-danger-btn" data-bs-toggle="pill" data-bs-target="#tab-danger" type="button">
+          <i class="bi bi-trash3 me-2"></i> Delete Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="tab-content" id="profileTabContent">
+      <!-- 1. Personal Details -->
+      <div class="tab-pane fade show active" id="tab-profile" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+          <h5 class="fw-bold text-dark mb-4">Edit Personal Information</h5>
+
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">First Name</label>
+                {{ form.first_name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Last Name</label>
+                {{ form.last_name }}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email Address (Read-only)</label>
+                {{ form.email }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone Number</label>
+                {{ form.phone }}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Location / City</label>
+                {{ form.location }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Profile Photo</label>
+                {{ form.profile_picture }}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Career Level</label>
+                {{ form.career_level }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Target Job Role</label>
+                {{ form.target_role }}
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Portfolio Website</label>
+                {{ form.website }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">LinkedIn Profile</label>
+                {{ form.linkedin }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">GitHub Profile</label>
+                {{ form.github }}
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-semibold">Professional Bio</label>
+              {{ form.bio }}
+            </div>
+
+            <button type="submit" class="btn btn-primary-gradient fw-semibold">
+              <i class="bi bi-check-circle me-1"></i> Save Changes
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. Change Password -->
+      <div class="tab-pane fade" id="tab-password" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+          <h5 class="fw-bold text-dark mb-4">Update Account Password</h5>
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="change_password">
+
+            {% for field in pwd_form %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                <input type="password" name="{{ field.html_name }}" class="form-control" required>
+                {% if field.help_text %}
+                  <div class="form-text text-xs text-muted">{{ field.help_text }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary-gradient fw-semibold">
+              Update Password
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. Notifications -->
+      <div class="tab-pane fade" id="tab-notifications" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+          <h5 class="fw-bold text-dark mb-4">Email & Activity Notifications</h5>
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_notifications">
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="email_notifications" id="notif_email" {% if pref.email_notifications %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="notif_email">Account & Transaction Emails</label>
+              <div class="small text-muted">Receive receipt confirmations, password resets, and critical account messages.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="security_alerts" id="notif_security" {% if pref.security_alerts %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="notif_security">Security Alerts</label>
+              <div class="small text-muted">Instant alert when a new login or password change occurs.</div>
+            </div>
+
+            <div class="form-check form-switch mb-3">
+              <input class="form-check-input" type="checkbox" name="resume_download_alerts" id="notif_dl" {% if pref.resume_download_alerts %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="notif_dl">Resume Export Confirmations</label>
+              <div class="small text-muted">Get notifications whenever your PDF or DOCX resume finishes compiling.</div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+              <input class="form-check-input" type="checkbox" name="marketing_emails" id="notif_marketing" {% if pref.marketing_emails %}checked{% endif %}>
+              <label class="form-check-label fw-semibold" for="notif_marketing">Product News & AI Features</label>
+              <div class="small text-muted">Be the first to try newly released templates and AI career tools.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-gradient fw-semibold">
+              Save Preferences
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 4. Delete Account -->
+      <div class="tab-pane fade" id="tab-danger" role="tabpanel">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white border-start border-danger border-4">
+          <h5 class="fw-bold text-danger mb-2">Delete Account & Data</h5>
+          <p class="text-muted small mb-4">
+            Once you delete your account, there is no going back. All of your saved resumes, ATS audit records, versions, and generated documents will be permanently purged.
+          </p>
+
+          <form method="post" action="{% url 'accounts:delete_account' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-dark">Confirm with your current password</label>
+              <input type="password" name="confirm_password" class="form-control" required placeholder="Enter password to confirm">
+            </div>
+
+            <button type="submit" class="btn btn-danger fw-semibold" onclick="return confirm('Are you absolutely certain you want to permanently delete your account? This action cannot be undone.');">
+              <i class="bi bi-trash3 me-1"></i> Permanently Delete My Account
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function activateTabFromHash() {
+    const hash = window.location.hash;
+    let triggerId = null;
+    if (hash === '#settings' || hash === '#notifications') {
+      triggerId = 'tab-notifications-btn';
+    } else if (hash === '#password') {
+      triggerId = 'tab-password-btn';
+    } else if (hash === '#danger') {
+      triggerId = 'tab-danger-btn';
+    }
+    if (triggerId) {
+      const triggerEl = document.getElementById(triggerId);
+      if (triggerEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Tab.getOrCreateInstance(triggerEl).show();
+      }
+    }
+  }
+  activateTabFromHash();
+  window.addEventListener('hashchange', activateTabFromHash);
+});
+</script>
+{% endblock %}

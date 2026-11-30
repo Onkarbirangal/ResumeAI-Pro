@@ -1,0 +1,57 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Permissions Matrix – ResumeAI Pro Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <a href="{% url 'admin_portal:roles' %}" class="small text-muted text-decoration-none mb-1 d-inline-block">&larr; Back to Roles</a>
+    <h3 class="fw-bold text-dark mb-1">Administrative Permissions Matrix</h3>
+    <p class="text-muted small mb-0">Role capability mapping across all platform operational modules.</p>
+  </div>
+  <a href="{% url 'admin_portal:role_create' %}" class="btn btn-primary btn-sm fw-semibold shadow-sm" style="background:#4F46E5; border:none;">
+    <i class="bi bi-plus-lg me-1"></i> New Role
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle mb-0 small text-center">
+      <thead class="table-dark">
+        <tr>
+          <th class="text-start" style="min-width: 280px;">Permission Entitlement</th>
+          {% for r in roles %}
+          <th class="text-truncate px-2" style="max-width: 120px;" title="{{ r.name }}">
+            <div class="fw-bold">{{ r.name }}</div>
+            <div class="text-xs text-secondary font-monospace">{{ r.code }}</div>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in matrix %}
+        <tr>
+          <td class="text-start">
+            <div class="fw-bold text-dark">{{ row.perm.name }}</div>
+            <div class="text-xs text-muted"><code>{{ row.perm.codename }}</code> &bull; {{ row.perm.get_module_display }}</div>
+          </td>
+          {% for r in roles %}
+            <td>
+              {% for code, has_p in row.role_checks.items %}
+                {% if code == r.code %}
+                  {% if has_p %}
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                  {% else %}
+                    <i class="bi bi-dash text-muted"></i>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

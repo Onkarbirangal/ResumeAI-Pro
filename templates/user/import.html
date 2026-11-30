@@ -1,0 +1,30 @@
+{% extends 'base_user.html' %}
+
+{% block page_title %}Import Existing Resume{% endblock %}
+
+{% block content %}
+<div class="container py-2" style="max-width: 800px;">
+  <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+    <div class="d-inline-flex p-4 rounded-circle bg-primary bg-opacity-10 text-primary mb-3 mx-auto">
+      <i class="bi bi-cloud-arrow-up display-5"></i>
+    </div>
+    <h3 class="fw-bold text-dark">Import Existing Resume</h3>
+    <p class="text-muted small max-w-500 mx-auto mb-4">
+      Upload your existing PDF or Microsoft Word DOCX resume. Our intelligent parser will extract your experience, education, skills, and summary automatically.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="max-w-500 mx-auto">
+      {% csrf_token %}
+      <div class="p-4 border-2 border-dashed rounded-4 bg-light mb-4">
+        <i class="bi bi-file-earmark-arrow-up fs-2 text-primary d-block mb-2"></i>
+        <input type="file" name="resume_file" class="form-control" accept=".pdf,.docx,.txt" required>
+        <div class="text-xs text-muted mt-2">Supported formats: PDF, DOCX, TXT (Max 10MB)</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary-gradient w-100 py-2 fw-bold">
+        <i class="bi bi-magic me-1"></i> Upload and Parse Resume
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
